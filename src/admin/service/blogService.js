@@ -1,0 +1,246 @@
+
+
+const adminModel = require("../../models/adminModel");
+const blogModel = require("../../models/blogModel");
+const CategoryModel = require('../../models/categorymodel')
+
+
+exports.blogs_page = async (req) => {
+    try {
+        const data = await CategoryModel.find();
+        if (data) {
+            return data
+        }
+
+    } catch (error) {
+        throw error;
+    }
+}
+
+exports.add_blog_data = async (req) => {
+    try {
+        if (req.fileValidationError) {
+            return {
+                status: false,
+                message: req.fileValidationError
+            }
+
+        } else {
+            let dataObj = req.body;
+            if (dataObj) {
+                if (req.file) {
+                    // if (data[0].image) {
+                    //     let filePath = `public/${data[0].image}`;
+                    //     if (fs.existsSync(filePath) == true) {
+                    //         fs.unlinkSync(filePath);
+                    //     };
+                    // };
+                    dataObj.image = `${req.body?.typename}/${req.file?.filename}`;
+                }
+                let status = dataObj.status ? "checked" : "unchecked";
+                let blog = await blogModel.create({
+                    title: dataObj.title,
+                    status: status,
+                    description: dataObj.description,
+                    image: dataObj.image,
+                    author: dataObj.author,
+                    category: dataObj.category,
+                    date: dataObj.date,
+                    additionalData: dataObj.additionalData,
+                    pageTitle: dataObj?.pageTitle.trim(),
+                    meta: dataObj.meta,
+                    titleTag: dataObj.titleTag
+                })
+               
+             
+                return {
+                    status: true,
+                    message: "Blog created successfully"
+                }
+            };
+        }
+    } catch (error) {
+        console.log(error)
+        throw error;
+    }
+};
+
+exports.edit_blog = async (req) => {
+    try {
+        let id = req.query.Id;
+        let data = await blogModel.findById(id)
+        let category = await CategoryModel.find()
+        if (data) {
+            return {
+                data: data,
+                category: category
+            };
+        }
+        if (!data) {
+            return false
+        }
+    } catch (error) {
+        throw error;
+    }
+};
+
+exports.edit_blog_data = async (req) => {
+    console.log("req.status", typeof (req.body.status))
+    try {
+        let id = req.query.Id;
+        if (req.file) {
+            req.body.image = `${req.body?.typename}/${req.file?.filename}`;
+        }
+        const isChecked = toBoolean(req.body.status);
+        let status = isChecked ? 'checked' : 'unchecked';
+        let data = await blogModel.updateOne({ _id: id }, {
+            $set: {
+                title: req.body.title,
+                status: status,
+                description: req.body.description,
+                image: req.body.image,
+                author: req.body.author,
+                category: req.body.category,
+                date: req.body.date,
+                additionalData: req.body.additionalData,
+                pageTitle: req?.body.pageTitle.trim(),
+                meta: req.body.meta,
+                titleTag: req.body.titleTag,
+
+            },
+            new: true
+        })
+        if (data.modifiedCount == 1) {
+            let keyname = `blogs`
+           
+            return {
+                status: true,
+            };
+        }
+        if (!data) {
+            return {
+                status: false,
+                message: "Blog not found",
+            }
+        }
+    } catch (error) {
+        throw error;
+    }
+};
+
+exports.delete_blog_data = async (req) => {
+    try {
+        let id = req.query.Id;
+        let data = await blogModel.deleteOne({ _id: id })
+        console.log(data)
+        if (data.deletedCount == 1) {
+            let keyname = `blogs`
+          
+            return {
+                status: true,
+            };
+        }
+        if (!data) {
+            return {
+                status: false,
+                message: "Blog not found",
+            }
+        }
+    } catch (error) {
+        throw error;
+    }
+};
+exports.blog_Status_Change = async (req) => {
+    try {
+        let title = req.body.title;
+        const isChecked = toBoolean(req.body.status);
+        let status = isChecked ? 'checked' : 'unchecked';
+        if (req.file) {
+            req.body.image = `${req.body?.typename}/${req.file?.filename}`;
+        }
+        // Ensure 'status' field exists for old data
+        let data = await blogModel.findOne({ title: title });
+        if (data && typeof data.status === 'undefined') {
+            data.status = status;
+            await data.save();
+        } else {
+            data = await blogModel.findOneAndUpdate(
+                { title: title },
+                { $set: { status: status } },
+                { new: true }
+            );
+        }
+        if (!data) {
+            return {
+                status: false,
+                message: "Blog not found",
+            }
+        } else {
+            return {
+                status: true,
+                message: "Blog status updated successfully",
+            };
+        }
+    } catch (error) {
+        console.log("sdfgwergergwergwe", error)
+        throw error;
+    }
+};
+
+exports.viewBlog_page_data = async (req) => {
+    try {
+        const limit = Number(req.query.length) || 10;
+        const start = Number(req.query.start) || 0;
+
+        const conditions = {};
+
+        const totalFiltered = await blogModel.countDocuments(conditions);
+
+        const rows = await blogModel
+            .find(conditions)
+            .skip(start)
+            .limit(limit);
+
+        const data = rows.map((doc, index) => ({
+            newcount: `${index + 1}`,
+            status: doc.status,
+            title: doc.title,
+            description: doc.description,
+            image: doc.image
+                ? `<img src="/${doc.image}" class="w-80px h-80px rounded-10 shadow border border-primary">`
+                : "",
+            category: doc.category,
+            author: doc.author,
+            date: doc.date,
+            Action: `
+                <a class="btn btn-sm text-uppercase mr-2 btn-primary w-35px h-35px"
+                   title="Edit"
+                   href="/editBlog?Id=${doc._id}">
+                    <i class="fas fa-pencil"></i>
+                </a>
+
+                <a class="btn btn-sm text-uppercase mr-2 btn-danger w-35px h-35px"
+                   onclick="delete_sweet_alert('/deleteBlog?Id=${doc._id}', 'Are you sure you want to delete this data?')"
+                   title="Delete">
+                    <i class="fal fa-trash-alt"></i>
+                </a>
+            `
+        }));
+
+        return {
+            status: true,
+            data: {
+                rows,
+                totalFiltered,
+                data
+            }
+        };
+    } catch (error) {
+        console.log(error);
+
+        return {
+            status: false,
+            message: error.message
+        };
+    }
+};

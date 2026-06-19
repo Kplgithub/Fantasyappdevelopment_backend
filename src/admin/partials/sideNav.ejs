@@ -1,0 +1,174 @@
+<div id="layoutSidenav_nav">
+    <nav class="sidenav shadow-right sidenav-light">
+        <div class="sidenav-menu">
+
+            <div class="nav accordion" id="accordionSidenav">
+                <div class="sidenav-menu-heading"></div>
+                <a class="nav-link" href="/showdashboard">
+                    <div class="nav-link-icon"><i class="fad fa-home-heart"></i></div> Dashboard
+                </a>
+
+                <div class="sidenav-menu-heading">Modules</div>
+
+                <!-- ------------------------Category Manager---------------- -->
+                <% if (sessiondata?.permissions?.category_manager && sessiondata.permissions.category_manager.length > 0) { %>
+                <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse"
+                    data-target="#collapse-category-manager" aria-expanded="false"
+                    aria-controls="collapse-category-manager">
+                    <div class="nav-link-icon"><i class="fad fa-folder"></i></div>
+                    Category Manager
+                    <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                </a>
+                <div class="collapse" id="collapse-category-manager" data-parent="#accordionSidenav">
+                    <!-- FIX: Unique id for nested accordion -->
+                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-category">
+                        <% sessiondata.permissions.category_manager.forEach(permission => { %>
+                            <% if (permission === 'Add New Category') { %>
+                                <a class="nav-link" href="/add-Category">Add New Category</a>
+                            <% } else if (permission === 'View All Categories') { %>
+                                <a class="nav-link" href="/view-all-category">View All Category</a>
+                            <% } %>
+                        <% }); %>
+                    </nav>
+                </div>
+                <% } %>     
+                
+                
+                <!-- ------------------------Form Manager---------------- -->
+                <% if (sessiondata?.permissions?.form_manager && sessiondata.permissions.form_manager.length > 0) { %>
+                <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse"
+                    data-target="#collapse-form-manager" aria-expanded="false"
+                    aria-controls="collapse-form-manager">
+                    <div class="nav-link-icon"><i class="fad fa-file-alt"></i></div>
+                    Form Manager
+                    <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                </a>
+                <div class="collapse" id="collapse-form-manager" data-parent="#accordionSidenav">
+                    <!-- FIX: Unique id for nested accordion -->
+                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-form">
+                        <% sessiondata.permissions.form_manager.forEach(permission => { %>
+                            <% if (permission === 'View All Request') { %>
+                                <a class="nav-link" href="/view_all_form_request">View All Requests</a>
+                            <% } else if (permission === 'Assigned Lead') { %>
+                                <a class="nav-link" href="/assignLeadPage">Assigned Lead</a>
+                            <% } %>
+                        <% }); %>
+                    </nav>
+                </div>
+                <% } %>
+
+              
+
+                <!-- ------------------------Blogs Manager---------------- -->
+                <% if (sessiondata?.permissions?.blogs_manager && sessiondata.permissions.blogs_manager.length > 0) { %>
+                <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse"
+                    data-target="#collapse-blogs-manager" aria-expanded="false" aria-controls="collapse-blogs-manager">
+                    <div class="nav-link-icon"><i class="fad fa-blog"></i></div>
+                    Blogs
+                    <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                </a>
+                <div class="collapse" id="collapse-blogs-manager" data-parent="#accordionSidenav">
+                    <!-- FIX: Unique id for nested accordion -->
+                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-blogs">
+                        <% sessiondata.permissions.blogs_manager.forEach(permission => { %>
+                            <% if (permission === 'Add Blogs') { %>
+                                <a class="nav-link" href="/blog">Add Blog</a>
+                            <% } else if (permission === 'View Blogs') { %>
+                                <a class="nav-link" href="/view-blog-page">View Blogs</a>
+                            <% } %>
+                        <% }); %>
+                    </nav>
+                </div>
+                <% } %>
+
+                <!-- ------------------------Portfolio Manager---------------- -->
+                <% if (sessiondata?.permissions?.portfolio_manager && sessiondata.permissions.portfolio_manager.length > 0) { %>
+                <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse"
+                    data-target="#collapse-portfolio-manager" aria-expanded="false" aria-controls="collapse-portfolio-manager">
+                    <div class="nav-link-icon"><i class="fad fa-images"></i></div>
+                    Portfolio Manager
+                    <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                </a>
+                <div class="collapse" id="collapse-portfolio-manager" data-parent="#accordionSidenav">
+                    <!-- FIX: Unique id for nested accordion -->
+                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-portfolio">
+                        <% sessiondata.permissions.portfolio_manager.forEach(permission => { %>
+                            <% if (permission === 'Add New Item') { %>
+                                <a class="nav-link" href="/add-portfolio">Add New Item</a>
+                            <% } else if (permission === 'View All Items') { %>
+                                <a class="nav-link" href="/view-all-portfolio">View All Item</a>
+                            <% } else if (permission === 'Add Category') { %>
+                                <a class="nav-link" href="/add-portfolio-category">Add Category</a>
+                            <% } else if (permission === 'View Category') { %>
+                                <a class="nav-link" href="/view-all-portfolio-categories">View Categories</a>
+                            <% } %>
+                        <% }); %>
+                    </nav>
+                </div>
+                <% } %>
+
+          
+
+            </div>
+
+        </div>
+        <div class="sidenav-footer">
+            <div class="sidenav-footer-content w-100">
+                <div class="sidenav-footer-subtitle">Logged in as:</div>
+                <div class="sidenav-footer-title">
+                    <%= sessiondata?.name %>
+                </div>
+            </div>
+        </div>
+    </nav>
+</div>
+
+<script>
+    (function() {
+        const sidenavMenu = document.querySelector('.sidenav-menu');
+        const currentPath = window.location.pathname;
+
+
+        // 2. Save Scroll Position on scroll
+        if (sidenavMenu) {
+            sidenavMenu.addEventListener('scroll', () => {
+                sessionStorage.setItem('sidenavScroll', sidenavMenu.scrollTop);
+            });
+
+            // Save on click as well
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    sessionStorage.setItem('sidenavScroll', sidenavMenu.scrollTop);
+                });
+            });
+        }
+
+        // 3. Highlight and Expand Active Menu
+        document.querySelectorAll('.nav-link').forEach(link => {
+            const href = link.getAttribute('href');
+            if (href && href !== 'javascript:void(0);' && currentPath === href) {
+                link.classList.add('active');
+
+                // Expand all parent collapses
+                let parent = link.closest('.collapse');
+                while (parent) {
+                    parent.classList.add('show');
+                    const toggleLink = document.querySelector(`[data-target="#${parent.id}"]`);
+                    if (toggleLink) {
+                        toggleLink.classList.remove('collapsed');
+                        toggleLink.setAttribute('aria-expanded', 'true');
+                    }
+                    parent = parent.parentElement.closest('.collapse');
+                }
+            }
+        });
+
+        // 3. Restore Scroll Position AFTER expansion
+        const savedScrollPos = sessionStorage.getItem('sidenavScroll');
+        if (savedScrollPos && sidenavMenu) {
+            requestAnimationFrame(() => {
+                sidenavMenu.scrollTop = savedScrollPos;
+            });
+        }
+    })();
+</script>
