@@ -3,7 +3,7 @@ const randomstring = require("randomstring");
 let fs = require('fs');
 const moment = require("moment");
 const adminModel = require("../../models/adminModel");
-const offerModel = require("../../models/portfolioModel");
+const portfolioModel = require("../../models/portfolioModel");
 const portfolioCategoryModel = require("../../models/portfolioCategoryModel");
 const res = require('express/lib/response');
 const Redis = require('../../utils/redis');
@@ -25,7 +25,7 @@ class offerServices {
             let wherePortfolio = {
                 title: req.body.title
             }
-            const checkPortfolio = await offerModel.find(wherePortfolio);
+            const checkPortfolio = await portfolioModel.find(wherePortfolio);
             if (checkPortfolio.length > 0) {
                 return {
                     message: "Portfolio with this title already exists",
@@ -44,7 +44,7 @@ class offerServices {
                     categoryId: selectedCategory ? selectedCategory.categoryId : undefined,
                     categoryName: selectedCategory ? selectedCategory.name : undefined,
                 }
-                const insertPortfolio = new offerModel(obj)
+                const insertPortfolio = new portfolioModel(obj)
                 let savePortfolio = await insertPortfolio.save();
                 let keyname = `portfolio`
                 Redis.deletedata(keyname)
@@ -75,7 +75,7 @@ class offerServices {
                 whereObj._id = req.body.offerId
             }
             // console.log("whereObj..........",whereObj)
-            const getOfferData = await offerModel.find(whereObj);
+            const getOfferData = await portfolioModel.find(whereObj);
 
             return getOfferData;
 
@@ -109,7 +109,7 @@ class offerServices {
                 obj.image = req.file.filename;
             }
             
-            const updatePortfolio = await offerModel.updateOne(whereObj, obj);
+            const updatePortfolio = await portfolioModel.updateOne(whereObj, obj);
             if (updatePortfolio.modifiedCount == 1) {
                 let keyname = `portfolio`
                 await Redis.deletedata(keyname)
@@ -137,7 +137,7 @@ class offerServices {
     }
     async deleteportfolio(req) {
         try {
-            const deleteOffer = await offerModel.deleteOne({ _id: req.query.offerId });
+            const deleteOffer = await portfolioModel.deleteOne({ _id: req.query.offerId });
             if (deleteOffer.deletedCount > 0) {
                 let keyname = `portfolio`
                 await Redis.deletedata(keyname)

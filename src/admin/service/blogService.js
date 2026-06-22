@@ -3,7 +3,7 @@
 const adminModel = require("../../models/adminModel");
 const blogModel = require("../../models/blogModel");
 const CategoryModel = require('../../models/categorymodel')
-
+const Redis = require('../../utils/redis')
 
 exports.blogs_page = async (req) => {
     try {
@@ -19,6 +19,7 @@ exports.blogs_page = async (req) => {
 
 exports.add_blog_data = async (req) => {
     try {
+        console.log(req.body,"jjjjjjjjjjjjjjjjjjjjjj")
         if (req.fileValidationError) {
             return {
                 status: false,
@@ -85,14 +86,14 @@ exports.edit_blog = async (req) => {
 };
 
 exports.edit_blog_data = async (req) => {
-    console.log("req.status", typeof (req.body.status))
+  console.log(req.body,"jjjjjjjjjjjjjjjjjjjjjj")
     try {
         let id = req.query.Id;
         if (req.file) {
             req.body.image = `${req.body?.typename}/${req.file?.filename}`;
         }
-        const isChecked = toBoolean(req.body.status);
-        let status = isChecked ? 'checked' : 'unchecked';
+       const isChecked = req.body.status === 'true';
+const status = isChecked ? 'checked' : 'unchecked';
         let data = await blogModel.updateOne({ _id: id }, {
             $set: {
                 title: req.body.title,
@@ -112,7 +113,7 @@ exports.edit_blog_data = async (req) => {
         })
         if (data.modifiedCount == 1) {
             let keyname = `blogs`
-           
+            await Redis.deletedata(keyname)
             return {
                 status: true,
             };

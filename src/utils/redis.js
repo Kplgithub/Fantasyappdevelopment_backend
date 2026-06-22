@@ -1,41 +1,78 @@
-let redis = require("redis");
-let url = 'redis://127.0.0.1:6379'
-let redisClient = redis.createClient(
-    {
-        url,
-        // password: 'MyPass321#'
-    }
+const redis = require("redis");
+
+const redisClient = redis.createClient(
+    6379,
+    "127.0.0.1"
 );
-// redisClient.connect().catch(console.error)
-//     .then(async () => {
-//         await setkeydata('rinku1', { status: true }, 60 * 60);
-//         console.log('Connected to Redis server successfully');
-//     });
-// redisClient.on('error', err => console.log('Redis Client Error', err));
 
+redisClient.on("connect", () => {
+    console.log("Redis Connected Successfully");
+});
 
-async function getkeydata(key) {
-    let result;
-    let data = await redisClient.get(key);
-    if (data)
-        result = JSON.parse(data);
-    else
-        result = null;
-    return result;
-}
-async function flushAll() {
-    await redisClient.flushAll();
-}
-async function setkeydata(key, data, timing) {
-    let result;
-    await redisClient.flushAll();
-    redisClient.set(key, JSON.stringify(data), { EX: timing });
-    return data;
+redisClient.on("error", (err) => {
+    console.log("Redis Error:", err);
+});
 
-}
-async function deletedata(key) {
-    await redisClient.flushAll();
-    redisClient.del(key);
+// Get Data
+function getkeydata(key) {
+    return new Promise((resolve, reject) => {
+        redisClient.get(key, (err, data) => {
+            if (err) {
+                reject(err);
+            } else {
+                resolve(data ? JSON.parse(data) : null);
+            }
+        });
+    });
 }
 
-module.exports = { getkeydata, setkeydata, deletedata, flushAll }
+// Set Data
+function setkeydata(key, data, timing) {
+    return new Promise((resolve, reject) => {
+        redisClient.setex(
+            key,
+            timing,
+            JSON.stringify(data),
+            (err, reply) => {
+                if (err) {
+                    reject(err);
+                } else {
+                    resolve(reply);
+                }
+            }
+        );
+    });
+}
+
+// Delete Single Key
+function deletedata(key) {
+    return new Promise((resolve, reject) => {
+        redisClient.del(key, (err, reply) => {
+            if (err) {
+                reject(err);
+            } else {
+                resolve(reply);
+            }
+        });
+    });
+}
+
+// Flush Entire Redis
+function flushAll() {
+    return new Promise((resolve, reject) => {
+        redisClient.flushall((err, reply) => {
+            if (err) {
+                reject(err);
+            } else {
+                resolve(reply);
+            }
+        });
+    });
+}
+
+module.exports = {
+    getkeydata,
+    setkeydata,
+    deletedata,
+    flushAll
+};
