@@ -7,6 +7,7 @@ const multer = require("multer");
 const blogController = require("../controller/blogController");
 const portfolioController = require('../controller/portfolioController');
 const portfolioCategoryController = require('../controller/portfolioCategoryController');
+const formController = require('../controller/formController');
 
 const fs = require("fs")
 const path = require("path")
@@ -15,8 +16,9 @@ const path = require("path")
 router.get("/blogs", blogController.blogs);
 router.get("/blog/:name", blogController.user_blogs);
 
-router.get("/portfolio", portfolioController.portfolio)
+router.get("/portfolio", portfolioController.portfolio);
 
-router.get("/portfolio-categories", portfolioCategoryController.getPortfolioCategories)
+router.get("/portfolio-categories", portfolioCategoryController.getPortfolioCategories);
+router.post('/get-form-data', formController.getFormData)
 
 module.exports = router;
