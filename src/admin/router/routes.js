@@ -70,7 +70,7 @@ const formController = require('../controller/formController');
 const portfolioController = require("../controller/portfolioController");
 const portfolioCategoryController = require('../controller/portfolioCategoryController');
 
-router.get("/showdashboard", auth,  dashboardController.showdashboard);
+router.get("/", auth,  dashboardController.showdashboard);
 
 //-------------------Blogs------------------
 

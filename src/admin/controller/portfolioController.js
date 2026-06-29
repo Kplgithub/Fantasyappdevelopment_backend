@@ -51,7 +51,7 @@ class offerController {
     } catch(error) {
       console.log(error);
       req.flash("error", "Something went wrong please try again");
-      res.redirect("/showdashboard");
+      res.redirect("/");
     }
   }
   async addportfolioData(req, res, next) {
@@ -82,7 +82,7 @@ class offerController {
     } catch (error) {
       //  next(error);
       req.flash("error", "Something went wrong please try again");
-      res.redirect("/showdashboard");
+      res.redirect("/");
     }
   }
   async viewAllportfolioDataTable(req, res, next) {

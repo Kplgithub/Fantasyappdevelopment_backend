@@ -31,7 +31,7 @@ async addCategory(req, res, next) {
       //  next(error);
       console.log(error);
       req.flash("error", "Something went wrong please try again");
-      res.redirect("/showdashboard");
+      res.redirect("/");
     }
   }
   async addCategoryData(req, res, next) {
@@ -59,7 +59,7 @@ async addCategory(req, res, next) {
     } catch (error) {
       //  next(error);
       req.flash("error", "Something went wrong please try again");
-      res.redirect("/showdashboard");
+      res.redirect("/");
     }
   }
  async viewAllCategoryData(req, res, next) {

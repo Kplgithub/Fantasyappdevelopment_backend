@@ -48,7 +48,7 @@ exports.loginAdminData = async (req, res, next) => {
             req.session.regenerate(() => {
                 req.session.admin = true;
                 req.session.data = rest;
-                res.redirect(`/showdashboard`);
+                res.redirect(`/`);
             });
             // console.log('session data --> ', rest, '<-- session data');
         } else {
@@ -80,7 +80,7 @@ exports.updateProfileData = async (req, res, next) => {
         const updateData = await adminServices.updateProfileData(req);
         if (updateData.status == true) {
             req.flash("success", updateData.message);
-            res.redirect("/showdashboard");
+            res.redirect("/");
         } else {
             req.flash("error", updateData.message);
             res.redirect("/admin-profile-page");
@@ -96,7 +96,7 @@ exports.logout = async (req, res, next) => {
         res.locals.message = req.flash();
         req.session.destroy();
         res.clearCookie("url");
-        res.redirect("/showdashboard");
+        res.redirect("/");
     } catch (error) {
         next(error);
     }
@@ -122,7 +122,7 @@ exports.changePassword = async (req, res, next) => {
                 changePasswordData,
             });
         } else if (changePasswordData.status == true) {
-            res.redirect("/showdashboard");
+            res.redirect("/");
         }
     } catch (error) {
         next(error);

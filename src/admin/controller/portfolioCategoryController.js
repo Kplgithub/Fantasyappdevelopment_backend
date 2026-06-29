@@ -25,7 +25,7 @@ class portfolioCategoryController {
         } catch (error) {
             console.log(error);
             req.flash("error", "Something went wrong please try again");
-            res.redirect("/showdashboard");
+            res.redirect("/");
         }
     }
 
@@ -59,7 +59,7 @@ class portfolioCategoryController {
         } catch (error) {
             console.log(error);
             req.flash("error", "Something went wrong please try again");
-            res.redirect("/showdashboard");
+            res.redirect("/");
         }
     }
 

@@ -242,7 +242,7 @@ class receivefundController {
     } catch (error) {
       // next(error);
       req.flash("error", "Something went wrong please try again");
-      res.redirect("/showdashboard");
+      res.redirect("/");
     }
   }
 async viewAllformDataDatatable(req, res, next) {
@@ -377,7 +377,7 @@ async assignLeadPage(req,res){
     } catch (error) {
       console.log(error)
       req.flash("error", "Something went wrong please try again");
-      res.redirect("/showdashboard");
+      res.redirect("/");
     }
 }
 

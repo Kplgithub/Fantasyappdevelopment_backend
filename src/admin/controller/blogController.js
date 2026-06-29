@@ -11,7 +11,7 @@ exports.blog_page = async (req, res, next) => {
     } catch (error) {
         console.log(error)
         req.flash("error", "Something went wrong please try again");
-        res.redirect("/showdashboard");
+        res.redirect("/");
     }
 }
 
@@ -43,7 +43,7 @@ exports.viewBlog_page = async (req, res, next) => {
     } catch (error) {
         //  next(error);
         req.flash("error", "Something went wrong please try again");
-        res.redirect("/showdashboard");
+        res.redirect("/");
     }
 }
 
@@ -77,13 +77,13 @@ exports.edit_blog = async (req, res, next) => {
             })
         } else {
             req.flash("error", "Something went wrong please try again");
-            res.redirect("/showdashboard");
+            res.redirect("/");
         }
     } catch (error) {
         console.log(error)
         // next(error);
         req.flash("error", "Something went wrong please try again");
-        res.redirect("/showdashboard");
+        res.redirect("/");
     }
 };
 
@@ -94,13 +94,13 @@ exports.edit_blog_data = async (req, res, next) => {
             res.redirect("/view-blog-page")
         } else {
             req.flash("error", "Something went wrong please try again");
-            res.redirect("/showdashboard");
+            res.redirect("/");
         }
     } catch (error) {
         console.log(error)
         // next(error);
         req.flash("error", "Something went wrong please try again");
-        res.redirect("/showdashboard");
+        res.redirect("/");
     }
 };
 
@@ -112,13 +112,13 @@ exports.delete_blog_data = async (req, res, next) => {
             res.redirect("/view-blog-page")
         } else {
             req.flash("error", "Something went wrong please try again");
-            res.redirect("/showdashboard");
+            res.redirect("/");
         }
     } catch (error) {
         console.log(error)
         // next(error);
         req.flash("error", "Something went wrong please try again");
-        res.redirect("/showdashboard");
+        res.redirect("/");
     }
 };
 
@@ -130,12 +130,12 @@ exports.blog_Status_Change = async (req, res, next) => {
             res.redirect("/view-blog-page")
         } else {
             req.flash("error", "Something went wrong please try again");
-            res.redirect("/showdashboard");
+            res.redirect("/");
         }
     } catch (error) {
         console.log(error)
         // next(error);
         req.flash("error", "Something went wrong please try again");
-        res.redirect("/showdashboard");
+        res.redirect("/");
     }
 }
