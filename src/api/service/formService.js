@@ -14,15 +14,16 @@ exports.getformData = async (req, res, next) => {
             };
         }
 
-      
+
         const verificationURL = "https://www.google.com/recaptcha/api/siteverify";
 
         const captchaResponse = await axios.post(verificationURL, null, {
             params: {
-                secret: process.env.RECAPTCHA_SECRET_KEY,
+                secret: process.env.SECRETKEY,
                 response: recaptchaToken,
             },
         });
+        console.log(captchaResponse.data, "hifvvfiv")
 
         if (!captchaResponse.data.success) {
             return {
@@ -31,7 +32,7 @@ exports.getformData = async (req, res, next) => {
             };
         }
 
-      
+
         if (!req.body.name) {
             return {
                 success: false,
