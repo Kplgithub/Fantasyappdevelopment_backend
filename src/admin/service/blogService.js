@@ -48,12 +48,12 @@ exports.add_blog_data = async (req) => {
                     category: dataObj.category,
                     date: dataObj.date,
                     additionalData: dataObj.additionalData,
-                    pageTitle: dataObj?.pageTitle.trim(),
+                    pageTitle: dataObj?.pageTitle?.trim(),
                     meta: dataObj.meta,
                     titleTag: dataObj.titleTag
                 })
                
-             
+             await Redis.deletedata('blogs')
                 return {
                     status: true,
                     message: "Blog created successfully"
@@ -86,7 +86,6 @@ exports.edit_blog = async (req) => {
 };
 
 exports.edit_blog_data = async (req) => {
-  console.log(req.body,"jjjjjjjjjjjjjjjjjjjjjj")
     try {
         let id = req.query.Id;
         if (req.file) {
@@ -133,10 +132,9 @@ exports.delete_blog_data = async (req) => {
     try {
         let id = req.query.Id;
         let data = await blogModel.deleteOne({ _id: id })
-        console.log(data)
         if (data.deletedCount == 1) {
             let keyname = `blogs`
-          
+            await Redis.deletedata(keyname)
             return {
                 status: true,
             };
@@ -153,8 +151,15 @@ exports.delete_blog_data = async (req) => {
 };
 exports.blog_Status_Change = async (req) => {
     try {
+        let keyname = `blogs`
         let title = req.body.title;
-        const isChecked = toBoolean(req.body.status);
+        const isChecked =
+    req.body.status === true ||
+    req.body.status === "true" ||
+    req.body.status === "on" ||
+    req.body.status === "1";
+
+
         let status = isChecked ? 'checked' : 'unchecked';
         if (req.file) {
             req.body.image = `${req.body?.typename}/${req.file?.filename}`;
@@ -170,13 +175,16 @@ exports.blog_Status_Change = async (req) => {
                 { $set: { status: status } },
                 { new: true }
             );
+            
         }
+        
         if (!data) {
             return {
                 status: false,
                 message: "Blog not found",
             }
         } else {
+            await Redis.deletedata(keyname)
             return {
                 status: true,
                 message: "Blog status updated successfully",
