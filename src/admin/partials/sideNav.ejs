@@ -107,6 +107,29 @@
                 </div>
                 <% } %>
 
+                 <!-- ------------------------Testimonials Manager---------------- -->
+                <% if (sessiondata?.permissions?.testimonial_manager && sessiondata.permissions.testimonial_manager.length > 0) { %>
+                <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse"
+                    data-target="#collapse-testimonial-manager" aria-expanded="false" aria-controls="collapse-testimonial-manager">
+                    <div class="nav-link-icon"><i class="fad fa-circle-notch"></i></div>
+                    Testimonials Manager
+                    <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                </a>
+                <div class="collapse" id="collapse-testimonial-manager" data-parent="#accordionSidenav">
+                    <!-- FIX: Unique id for nested accordion -->
+                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-testimonial">
+                        <% sessiondata.permissions.testimonial_manager.forEach(permission => { %>
+                            <% if (permission === 'Add Testimonial') { %>
+                                <a class="nav-link" href="/testimonials">Add Testimonials</a>
+                            <% } else if (permission === 'View Testimonial') { %>
+                                <a class="nav-link" href="/view-testimonials-page">View Testimonials</a>
+                            <% } %>
+                        <% }); %>
+                    </nav>
+                </div>
+                <% } %>
+
+
           
 
             </div>

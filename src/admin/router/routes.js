@@ -69,6 +69,7 @@ const categoryController = require('../controller/categoryController');
 const formController = require('../controller/formController');
 const portfolioController = require("../controller/portfolioController");
 const portfolioCategoryController = require('../controller/portfolioCategoryController');
+const testimonialsController = require("../controller/testimonialsController");
 
 router.get("/", auth,  dashboardController.showdashboard);
 
@@ -127,6 +128,17 @@ router.get("/edit-portfolio-category",auth,portfolioCategoryController.editCateg
 router.post("/edit-portfolio-category",auth,portfolioCategoryController.editCategory);
 router.get("/delete-portfolio-category",auth,portfolioCategoryController.deleteCategory);
 router.get("/get-active-portfolio-categories",auth,portfolioCategoryController.getActiveCategories);
+
+
+//-------------------Testimonials------------------
+
+router.get("/testimonials",auth, testimonialsController.testimonials_page);
+router.post("/add-testimonials-data",auth, upload.single("image"),testimonialsController.addTestimonialsData);
+router.get("/view-testimonials-page",auth,testimonialsController.viewTestimonials_page);
+router.post("/view-testimonials-page-data",auth,testimonialsController.viewTestimonials_page_data);
+router.get("/editTestimonials", auth, testimonialsController.edit_testimonials);
+router.post("/editTestimonials-data",auth,upload.single("image"),testimonialsController.edit_testimonials_data,);
+router.get("/deleteTestimonials",auth,testimonialsController.delete_testimonials_data);
 
 
 

@@ -108,7 +108,7 @@ class offerController {
       technology: item.technology,
       category: item.category ? item.category.name : "No Category",
       image: item.image
-        ? `<img src="/portfolio/${item.image}" style="width:50px;height:50px;object-fit:cover;" />`
+        ? `<img src="/${item.image}" style="width:50px;height:50px;object-fit:cover;" />`
         : "No Image",
       action: `
         <a href="/editportfolio?offerId=${item._id}"
