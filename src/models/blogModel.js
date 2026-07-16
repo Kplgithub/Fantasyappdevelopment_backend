@@ -20,7 +20,7 @@ let blogSchema = new Schema({
     category: {
         type: String,
     },
-    titleTag : {
+    titleTag: {
         type: String,
     },
     author: {
@@ -37,7 +37,13 @@ let blogSchema = new Schema({
     },
     meta: {
         type: String,
-    }
+    },
+    faqs: [
+        {
+            question: { type: String },
+            answer: { type: String }
+        }
+    ]
 }, {
     timestamps: true,
     versionKey: false

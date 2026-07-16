@@ -226,6 +226,34 @@ input:checked + .slider:before {
                             onkeypress='isNumberKey(event)'><%= data.additionalData %></textarea>
                         </div>
                       </div>
+
+                      <!-- FAQs Section -->
+                      <div class="col-12">
+                        <div class="card my-3">
+                          <div class="card-header bg-light text-bold">Blog FAQs</div>
+                          <div class="card-body">
+                            <div id="faq-container" class="mb-2">
+                              <% if (data.faqs && data.faqs.length > 0) { %>
+                                <% data.faqs.forEach((faq, index) => { %>
+                                  <div class="row mb-3 faq-row align-items-center" id="faq-row-<%= index %>">
+                                    <div class="col-md-5">
+                                      <input type="text" name="faqs[<%= index %>][question]" class="form-control form-control-solid" placeholder="Enter Question" value="<%= faq.question %>" required />
+                                    </div>
+                                    <div class="col-md-6">
+                                      <textarea name="faqs[<%= index %>][answer]" class="form-control form-control-solid" placeholder="Enter Answer" rows="2" required><%= faq.answer %></textarea>
+                                    </div>
+                                    <div class="col-md-1 text-center">
+                                      <button type="button" class="btn btn-sm btn-danger rounded-pill" onclick="removeFaqRow(<%= index %>)"><i class="far fa-trash-alt"></i></button>
+                                    </div>
+                                  </div>
+                                <% }) %>
+                              <% } %>
+                            </div>
+                            <button type="button" class="btn btn-xs btn-primary font-weight-bold" onclick="addFaqRow()"><i class="fas fa-plus"></i>&nbsp;Add FAQ</button>
+                          </div>
+                        </div>
+                      </div>
+
                       <div class="col-12 text-right mt-4 mb-2">
                         <button class="btn btn-sm btn-success text-uppercase" type="submit"><i
                             class="far fa-check-circle"></i>&nbsp;Submit</button>
@@ -241,6 +269,29 @@ input:checked + .slider:before {
         <%- include("../../partials/footer") %>
 
           <script>
+            let faqIndex = <%= (data.faqs && data.faqs.length) ? data.faqs.length : 0 %>;
+            function addFaqRow() {
+              const container = document.getElementById('faq-container');
+              const html = `
+                <div class="row mb-3 faq-row align-items-center" id="faq-row-${faqIndex}">
+                  <div class="col-md-5">
+                    <input type="text" name="faqs[${faqIndex}][question]" class="form-control form-control-solid" placeholder="Enter Question" required />
+                  </div>
+                  <div class="col-md-6">
+                    <textarea name="faqs[${faqIndex}][answer]" class="form-control form-control-solid" placeholder="Enter Answer" rows="2" required></textarea>
+                  </div>
+                  <div class="col-md-1 text-center">
+                    <button type="button" class="btn btn-sm btn-danger rounded-pill" onclick="removeFaqRow(${faqIndex})"><i class="far fa-trash-alt"></i></button>
+                  </div>
+                </div>
+              `;
+              container.insertAdjacentHTML('beforeend', html);
+              faqIndex++;
+            }
+            function removeFaqRow(idx) {
+              const row = document.getElementById(`faq-row-${idx}`);
+              if (row) row.remove();
+            }
 
             $(window).on('load', function () {
 
