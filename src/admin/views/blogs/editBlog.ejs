@@ -213,7 +213,7 @@ input:checked + .slider:before {
                       <div class="col-12">
                         <div class="form-group my-3">
                           <label for="firt-name">meta*</label>
-                          <textarea required="required" name="meta" class="form-control form-control-solid ckeditor"
+                          <textarea required="required" name="meta" class="form-control form-control-solid"
                             type="text" placeholder="Enter meta"><%= data.meta %></textarea>
                         </div>
                       </div>
@@ -341,11 +341,6 @@ input:checked + .slider:before {
 
 
           <script>
-            CKEDITOR.replace('meta', {
-              extraAllowedContent: 'script[*]{*}[*];',
-              allowedContent: true, // Disables content filtering
-              removePlugins: 'htmlwriter' // Ensures CKEditor does not filter HTML output
-            });
             CKEDITOR.replace('additionalData', {
               extraAllowedContent: 'script[*]{*}[*];',
               allowedContent: true, // Disables content filtering

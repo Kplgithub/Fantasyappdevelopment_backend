@@ -114,6 +114,13 @@ const status = isChecked ? 'checked' : 'unchecked';
         if (data.modifiedCount == 1) {
             let keyname = `blogs`
             await Redis.deletedata(keyname)
+            
+            // Clear the specific blog's Redis cache key so changes show immediately
+            if (req.body.pageTitle) {
+                let individualKey = `blogs-${req.body.pageTitle.trim()}`;
+                await Redis.deletedata(individualKey);
+            }
+            
             return {
                 status: true,
             };
