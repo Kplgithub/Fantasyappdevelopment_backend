@@ -13,10 +13,15 @@ const depositSchema = new Schema(
         },
         country : {
             type: String,
-            default: "+91",
+            default: "",
+            trim: true,
+            maxlength: [100, "Country cannot exceed 100 characters"],
         },
         number : {
-            type : String,
+          type: String,
+            default: "",
+            trim: true,
+            match: [/^(\+?[1-9]\d{1,14})?$/, "Invalid phone number format"],
         },
         subject : {
             type: String,

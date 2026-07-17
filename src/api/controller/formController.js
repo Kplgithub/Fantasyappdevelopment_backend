@@ -3,7 +3,7 @@ const formService = require('../service/formService');
 
 exports.getFormData = async (req, res) => {
     try {
-        const result = await formService.getformData(req, res);
+        const result = await formService.getFormData(req, res);
         console.log(result, "uifgvfivgdvid")
 
         if (result.success === true) {
