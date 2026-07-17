@@ -50,7 +50,8 @@ exports.add_blog_data = async (req) => {
                     additionalData: dataObj.additionalData,
                     pageTitle: dataObj?.pageTitle?.trim(),
                     meta: dataObj.meta,
-                    titleTag: dataObj.titleTag
+                    titleTag: dataObj.titleTag,
+                    faqs: dataObj.faqs
                 })
                
              await Redis.deletedata('blogs')
@@ -106,13 +107,20 @@ const status = isChecked ? 'checked' : 'unchecked';
                 pageTitle: req?.body.pageTitle.trim(),
                 meta: req.body.meta,
                 titleTag: req.body.titleTag,
-
+                faqs: req.body.faqs || []
             },
             new: true
         })
         if (data.modifiedCount == 1) {
             let keyname = `blogs`
             await Redis.deletedata(keyname)
+            
+            // Clear the specific blog's Redis cache key so changes show immediately
+            if (req.body.pageTitle) {
+                let individualKey = `blogs-${req.body.pageTitle.trim()}`;
+                await Redis.deletedata(individualKey);
+            }
+            
             return {
                 status: true,
             };

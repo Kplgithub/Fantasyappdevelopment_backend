@@ -8,7 +8,7 @@ exports.blogs = async (req, res, next) => {
 
         let keyname = `blogs`
         let data = await Redis.getkeydata(keyname);
-      
+
         // let getseries;
         // Get system's local timezone (where server is running)
         let systemTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -20,9 +20,10 @@ exports.blogs = async (req, res, next) => {
             data = await blogs.find({
                 status: "checked",
                 date: { $lte: todayStr }
-            }, )
+            },)
                 .sort({ createdAt: -1 })
-             
+            console.log("dddddddddd", data);
+
             if (data.length > 0) {
                 let redisdata = await Redis.setkeydata(keyname, data, 60 * 60 * 4);
             }
