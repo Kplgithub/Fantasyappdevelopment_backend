@@ -380,10 +380,10 @@ exports.getFormData = async (req, res, next) => {
         const recaptchaToken = req.body["g-recaptcha-response"];
         if (!recaptchaToken) {
             console.warn("⚠️ Missing reCAPTCHA token from:", req.ip);
-            return res.status(400).json({
+            return{
                 success: false,
                 message: "Please complete the CAPTCHA",
-            });
+            };
         }
  
         // 2. Verify reCAPTCHA with Google
@@ -400,18 +400,19 @@ exports.getFormData = async (req, res, next) => {
             });
         } catch (captchaError) {
             console.error("❌ reCAPTCHA verification error:", captchaError.message);
-            return res.status(500).json({
+            return{
                 success: false,
                 message: "CAPTCHA verification failed",
-            });
+            };
         }
+        console.log("Google reCAPTCHA Response:", captchaResponse.data);
  
         if (!captchaResponse.data.success) {
             console.warn("⚠️ reCAPTCHA failed for IP:", req.ip, "Score:", captchaResponse.data.score);
-            return res.status(400).json({
+            return{
                 success: false,
                 message: "CAPTCHA verification failed",
-            });
+            };
         }
  
         // 3. Extract and validate form data
@@ -429,10 +430,10 @@ exports.getFormData = async (req, res, next) => {
         const validation = validateFormData(formData);
         if (!validation.valid) {
             console.warn("⚠️ Form validation failed:", validation.error);
-            return res.status(400).json({
+            return{
                 success: false,
                 message: validation.error,
-            });
+            };
         }
  
         // 5. Extract country from phone if not provided
@@ -489,9 +490,9 @@ exports.getFormData = async (req, res, next) => {
             timestamp: new Date().toISOString(),
         });
  
-        return res.status(500).json({
+        return {
             success: false,
             message: "Internal server error",
-        });
+        };
     }
 };
