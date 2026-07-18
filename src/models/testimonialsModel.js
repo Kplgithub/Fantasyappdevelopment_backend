@@ -14,10 +14,11 @@ let testimonialsSchema = new Schema({
         type: String,
         required: true
     },
-    // review: {
-    //     type: String,
-    //     required: true
-    // },
+    rate: {
+        type: String,
+        // required: true
+        default: ""
+    },
     title: {
         type: String,
         required: true
