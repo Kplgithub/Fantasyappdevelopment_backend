@@ -74,6 +74,8 @@
       $.fn.dataTable.ext.errMode = "none";
 
       $('#viewAllCategories').DataTable({
+        'processing': true,
+        'serverSide': true,
         'responsive': false,
         'bFilter': false,
         "language": {

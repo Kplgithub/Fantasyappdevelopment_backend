@@ -206,20 +206,31 @@ exports.blog_Status_Change = async (req) => {
 
 exports.viewBlog_page_data = async (req) => {
     try {
-        const limit = Number(req.query.length) || 10;
-        const start = Number(req.query.start) || 0;
+        const limit = Number(req.body.length || req.query.length) || 10;
+        const start = Number(req.body.start || req.query.start) || 0;
+        const searchValue = (req.body.search && req.body.search.value) || req.query.search || '';
 
         const conditions = {};
+        if (searchValue && searchValue.trim() !== '') {
+            conditions.$or = [
+                { title: { $regex: searchValue.trim(), $options: 'i' } },
+                { author: { $regex: searchValue.trim(), $options: 'i' } },
+                { category: { $regex: searchValue.trim(), $options: 'i' } },
+                { description: { $regex: searchValue.trim(), $options: 'i' } }
+            ];
+        }
 
+        const totalRecords = await blogModel.countDocuments({});
         const totalFiltered = await blogModel.countDocuments(conditions);
 
         const rows = await blogModel
             .find(conditions)
+            .sort({ createdAt: -1 })
             .skip(start)
             .limit(limit);
 
         const data = rows.map((doc, index) => ({
-            newcount: `${index + 1}`,
+            newcount: `${start + index + 1}`,
             status: doc.status,
             title: doc.title,
             description: doc.description,
@@ -246,11 +257,10 @@ exports.viewBlog_page_data = async (req) => {
 
         return {
             status: true,
-            data: {
-                rows,
-                totalFiltered,
-                data
-            }
+            draw: Number(req.body.draw || req.query.draw) || 1,
+            recordsTotal: totalRecords,
+            recordsFiltered: totalFiltered,
+            data
         };
     } catch (error) {
         console.log(error);

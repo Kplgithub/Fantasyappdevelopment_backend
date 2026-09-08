@@ -52,9 +52,10 @@ exports.viewBlog_page_data = async (req, res, next) => {
         const result = await blogService.viewBlog_page_data(req, res);
 
         let json_data = JSON.stringify({
-            recordsTotal: result.data.rows,
-            recordsFiltered: result.data.totalFiltered,
-            data: result.data.data,
+            draw: result.draw,
+            recordsTotal: result.recordsTotal,
+            recordsFiltered: result.recordsFiltered,
+            data: result.data || [],
         });
 
         res.send(json_data);

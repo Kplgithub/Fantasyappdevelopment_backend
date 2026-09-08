@@ -150,6 +150,8 @@ input:checked + .slider:before {
               $.fn.dataTable.ext.errMode = 'none';
 
               var table = $('#viewSideBanner').DataTable({
+                processing: true,
+                serverSide: true,
                 searching: true,
                 dom: 'lrtip',
                 language: {

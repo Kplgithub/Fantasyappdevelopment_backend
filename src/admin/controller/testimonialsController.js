@@ -62,11 +62,13 @@ class testimonialsController {
 
   async viewTestimonials_page_data(req, res, next) {
   try {
-    const limit = parseInt(req.query.length) || 10;
-    const start = parseInt(req.query.start) || 0;
+    const limit = parseInt(req.body.length || req.query.length) || 10;
+    const start = parseInt(req.body.start || req.query.start) || 0;
+    const draw = parseInt(req.body.draw || req.query.draw) || 1;
 
     const conditions = {};
 
+    const totalRecords = await testimonialsModel.countDocuments({});
     const totalFiltered = await testimonialsModel.countDocuments(conditions);
 
     const rows = await testimonialsModel
@@ -100,7 +102,8 @@ class testimonialsController {
     }));
 
     res.json({
-      recordsTotal: totalFiltered,
+      draw: draw,
+      recordsTotal: totalRecords,
       recordsFiltered: totalFiltered,
       data,
     });

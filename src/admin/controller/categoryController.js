@@ -64,11 +64,13 @@ async addCategory(req, res, next) {
   }
  async viewAllCategoryData(req, res, next) {
   try {
-    let limit = Number(req.query.length) || 10;
-    let start = Number(req.query.start) || 0;
+    let limit = Number(req.body.length || req.query.length) || 10;
+    let start = Number(req.body.start || req.query.start) || 0;
+    let draw = Number(req.body.draw || req.query.draw) || 1;
 
     let conditions = {};
 
+    const totalRecords = await categoryModel.countDocuments({});
     const totalFiltered = await categoryModel.countDocuments(conditions);
 
     const rows = await categoryModel
@@ -77,7 +79,7 @@ async addCategory(req, res, next) {
       .limit(limit);
 
     const data = rows.map((item, index) => ({
-      newcount: `${index + 1}`,
+      newcount: `${start + index + 1}`,
       type: item.type,
       Action: `
         <a class="btn btn-sm text-uppercase mr-2 btn-primary w-35px h-35px"
@@ -94,8 +96,9 @@ async addCategory(req, res, next) {
       `
     }));
 
-    return res.send({
-      recordsTotal: totalFiltered,
+    return res.json({
+      draw: draw,
+      recordsTotal: totalRecords,
       recordsFiltered: totalFiltered,
       data
     });

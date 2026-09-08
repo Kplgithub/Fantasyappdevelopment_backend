@@ -80,9 +80,10 @@
           $.fn.dataTable.ext.errMode = "none";
 
   $('#viewAllOffer').DataTable({
+    'processing': true,
+    'serverSide': true,
     'responsive':false,
     'bFilter':false,
-    // "serverSide": true,
     "language": {
     "zeroRecords": "No records to display"
   },

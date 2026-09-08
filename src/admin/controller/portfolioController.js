@@ -87,11 +87,13 @@ class offerController {
   }
   async viewAllportfolioDataTable(req, res, next) {
   try {
-    const limit = Number(req.query.length) || 10;
-    const start = Number(req.query.start) || 0;
+    const limit = Number(req.body.length || req.query.length) || 10;
+    const start = Number(req.body.start || req.query.start) || 0;
+    const draw = Number(req.body.draw || req.query.draw) || 1;
 
     const conditions = {};
 
+    const totalRecords = await portfolioModel.countDocuments({});
     const totalFiltered = await portfolioModel.countDocuments(conditions);
 
     const rows = await portfolioModel
@@ -101,7 +103,7 @@ class offerController {
       .limit(limit);
 
     const data = rows.map((item, index) => ({
-      count: index + 1,
+      count: start + index + 1,
       title: item.title,
       description: item.description,
       domain: item.domain,
@@ -123,8 +125,9 @@ class offerController {
       `,
     }));
 
-    return res.send({
-      recordsTotal: totalFiltered,
+    return res.json({
+      draw: draw,
+      recordsTotal: totalRecords,
       recordsFiltered: totalFiltered,
       data,
     });

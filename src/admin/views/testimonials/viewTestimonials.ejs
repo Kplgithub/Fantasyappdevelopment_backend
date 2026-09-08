@@ -98,6 +98,8 @@
                 $.fn.dataTable.ext.errMode = 'none';
 
                 $('#viewSideBanner').DataTable({
+                  processing: true,
+                  serverSide: true,
                   searching: false,
                   language: {
                     zeroRecords: "No records to display",

@@ -65,6 +65,8 @@
                 $.fn.dataTable.ext.errMode = 'none';
 
                 $('#viewSideBanner').DataTable({
+                  processing: true,
+                  serverSide: true,
                   searching: false,
                   language: {
                     zeroRecords: "No records to display",
@@ -73,7 +75,7 @@
                     url: `/view-all-category-data`,
                     type: 'post',
                     dataSrc: 'data',
-                    error: function () {
+                    error: function (error) {
                       console.log(error)
                     }
                   },
