@@ -29,13 +29,13 @@ class testimonialsServices {
                         author: dataObj.author,
                         authorPost: dataObj.authorPost,
                         image: dataObj.image,
-                        // review: dataObj.review,
+                        rate: dataObj.rate,
                         title: dataObj.title,
                         description: dataObj.description,
 
                     })
-                    // let keyname = `testimonials`
-                    // await Redis.deletedata(keyname)
+                    let keyname = `testimonials`
+                    await Redis.deletedata(keyname)
                     return {
                         status: true,
                         message: "Testimonials created successfully",
@@ -77,13 +77,13 @@ class testimonialsServices {
                     title: req.body.title,
                     description: req.body.description,
                     image: req.body.image,
-                    review: req.body.review,
+                    rate: req.body.rate,
                 },
                 new: true
             })
             if (data.modifiedCount == 1) {
-                // let keyname = `testimonials`
-                // await Redis.deletedata(keyname)
+                let keyname = `testimonials`
+                await Redis.deletedata(keyname)
                 return {
                     status: true,
                 };
@@ -103,8 +103,8 @@ class testimonialsServices {
             let id = req.query.Id;
             let data = await testimonialsModel.deleteOne({ _id: id })
             if (data.deletedCount == 1) {
-                // let keyname = `testimonials`
-                // await Redis.deletedata(keyname)
+                let keyname = `testimonials`
+                await Redis.deletedata(keyname)
                 return {
                     status: true,
                 };
@@ -112,7 +112,7 @@ class testimonialsServices {
             if (!data) {
                 return {
                     status: false,
-                    message: "Blog not found",
+                    message: "Testimonial not found",
                 }
             }
         } catch (error) {
