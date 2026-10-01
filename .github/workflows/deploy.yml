@@ -16,24 +16,24 @@ jobs:
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
           port: ${{ secrets.EC2_PORT }}
-          script_stop: true
           script: |
-            # Source NVM / Node environment if installed via NVM
-            export NVM_DIR="$HOME/.nvm"
-            [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-            export PATH=$PATH:/usr/bin:/usr/local/bin:$HOME/.nvm/versions/node/$(node -v 2>/dev/null)/bin
+            # Load user's full shell environment (loads PATH, NVM, and global npm packages like pm2)
+            source ~/.bashrc 2>/dev/null || true
+            source ~/.profile 2>/dev/null || true
+            export PATH=$PATH:/usr/local/bin:/usr/bin:$HOME/.nvm/versions/node/$(node -v 2>/dev/null)/bin
 
             echo "🚀 Starting Deployment for Fantasy-admin & API..."
             cd /home/ubuntu/Fantasy
 
-            echo "📥 Pulling latest changes from main branch..."
+            echo "📥 Pulling latest changes from GitHub..."
             git pull origin main
 
             echo "📦 Installing dependencies..."
             npm install --omit=dev
 
             echo "🔄 Reloading PM2 processes..."
-            pm2 reload fantasy-admin || pm2 restart fantasy-admin
-            pm2 reload fantasy-api || pm2 restart fantasy-api
+            pm2 reload fantasy-admin || pm2 restart fantasy-admin || pm2 start index.js --name "fantasy-admin"
+            pm2 reload fantasy-api || pm2 restart fantasy-api || pm2 start api.js --name "fantasy-api"
+            pm2 save
 
             echo "✅ Admin & API Deployment successful!"
