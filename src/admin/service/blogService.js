@@ -4,6 +4,7 @@ const adminModel = require("../../models/adminModel");
 const blogModel = require("../../models/blogModel");
 const CategoryModel = require('../../models/categorymodel')
 const Redis = require('../../utils/redis')
+const IndexNow = require('../../utils/indexnow')
 
 exports.blogs_page = async (req) => {
     try {
@@ -55,6 +56,7 @@ exports.add_blog_data = async (req) => {
                 })
                
              await Redis.deletedata('blogs')
+                if (status === "checked") IndexNow.pingBlogs([blog.pageTitle])
                 return {
                     status: true,
                     message: "Blog created successfully"
@@ -94,6 +96,7 @@ exports.edit_blog_data = async (req) => {
         }
        const isChecked = req.body.status === 'true';
 const status = isChecked ? 'checked' : 'unchecked';
+        const before = await blogModel.findById(id, { pageTitle: 1, status: 1 })
         let data = await blogModel.updateOne({ _id: id }, {
             $set: {
                 title: req.body.title,
@@ -120,6 +123,16 @@ const status = isChecked ? 'checked' : 'unchecked';
                 let individualKey = `blogs-${req.body.pageTitle.trim()}`;
                 await Redis.deletedata(individualKey);
             }
+
+            // Ping the live URL, plus the old one if the slug changed or the
+            // post was unpublished, so crawlers see the redirect or 404.
+            const wasLive = before?.status === "checked"
+            if (status === "checked" || wasLive) {
+                IndexNow.pingBlogs([
+                    status === "checked" && req.body.pageTitle,
+                    wasLive && before.pageTitle,
+                ])
+            }
             
             return {
                 status: true,
@@ -139,10 +152,12 @@ const status = isChecked ? 'checked' : 'unchecked';
 exports.delete_blog_data = async (req) => {
     try {
         let id = req.query.Id;
+        const before = await blogModel.findById(id, { pageTitle: 1, status: 1 })
         let data = await blogModel.deleteOne({ _id: id })
         if (data.deletedCount == 1) {
             let keyname = `blogs`
             await Redis.deletedata(keyname)
+            if (before?.status === "checked") IndexNow.pingBlogs([before.pageTitle])
             return {
                 status: true,
             };
@@ -193,6 +208,7 @@ exports.blog_Status_Change = async (req) => {
             }
         } else {
             await Redis.deletedata(keyname)
+            IndexNow.pingBlogs([data.pageTitle])
             return {
                 status: true,
                 message: "Blog status updated successfully",
