@@ -34,8 +34,10 @@ exports.user_blogs = async (req, res, next) => {
         let data = await Redis.getkeydata(keyname);
 
         if (!data) {
+            // Escape the slug so it is matched literally, not as a regex pattern.
+            const escapedName = blogName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
             data = await blogs.findOne({
-                pageTitle: { $regex: `^${blogName}$`, $options: "i" }
+                pageTitle: { $regex: `^${escapedName}$`, $options: "i" }
             }).sort({ createdAt: -1 });
 
             if (data) {
