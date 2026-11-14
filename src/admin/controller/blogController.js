@@ -140,3 +140,25 @@ exports.blog_Status_Change = async (req, res, next) => {
         res.redirect("/");
     }
 }
+// -------------------- Blog analytics (views, readers, read time) --------------------
+const blogAnalyticsService = require('../service/blogAnalyticsService');
+
+exports.blogAnalytics_page = async (req, res, next) => {
+    try {
+        res.locals.message = req.flash();
+        res.render("blogs/blogAnalytics", { sessiondata: req.session.data });
+    } catch (error) {
+        console.log(error);
+        req.flash("error", "Something went wrong please try again");
+        res.redirect("/");
+    }
+};
+
+exports.blogAnalytics_data = async (req, res, next) => {
+    try {
+        res.json({ status: true, data: await blogAnalyticsService.analytics(req) });
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({ status: false, message: "Could not load blog analytics" });
+    }
+};

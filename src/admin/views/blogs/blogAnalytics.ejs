@@ -1,0 +1,240 @@
+<%- include("../../partials/head") %>
+<style>
+  .ba-card { border: 0; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+  .ba-stat { font-size: 26px; font-weight: 700; line-height: 1.1; color: #1f2d41; }
+  .ba-label { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #69707a; }
+  .ba-sub { font-size: 12px; color: #8b929b; }
+  .ba-chart { display: flex; align-items: flex-end; gap: 3px; height: 160px; padding-top: 10px; }
+  .ba-bar { flex: 1; background: #4a6cf7; border-radius: 3px 3px 0 0; min-height: 2px; position: relative; }
+  .ba-bar:hover { background: #2848d8; }
+  .ba-axis { display: flex; justify-content: space-between; font-size: 11px; color: #8b929b; margin-top: 4px; }
+  .ba-table td, .ba-table th { vertical-align: middle; font-size: 13px; }
+  .ba-table th { cursor: pointer; white-space: nowrap; }
+  .ba-title { max-width: 380px; white-space: normal; text-align: left; }
+  .ba-meter { height: 6px; background: #e9ecef; border-radius: 3px; overflow: hidden; min-width: 60px; }
+  .ba-meter > div { height: 100%; background: #00ac69; }
+  .ba-list td { font-size: 13px; padding: .35rem .5rem; }
+  .ba-help { font-size: 12px; color: #69707a; }
+</style>
+<%- include("../../partials/bodyStartWithNavBar/") %>
+<%- include("../../partials/sideNav") %>
+<div id="layoutSidenav_content">
+  <main>
+    <div class="page-header pb-10 page-header-dark bg-info">
+      <div class="container-fluid">
+        <div class="row align-items-center">
+          <div class="col">
+            <div class="page-header-content">
+              <h1 class="page-header-title fs-md-35 fs-20">
+                <div class="page-header-icon"><i class="fad fa-chart-line text-white"></i></div>
+                <span>Blog Analytics</span>
+              </h1>
+              <div class="page-header-subtitle fs-md-19 fs-14" id="baSubtitle">
+                How many people read each blog and for how long
+              </div>
+            </div>
+          </div>
+          <div class="col-auto mb-md-0 mb-3 d-flex align-items-center">
+            <a href="/blog-analytics" id="baBack" class="btn btn-sm btn-light mr-2 d-none"><i class="fa fa-arrow-left"></i>&nbsp; All blogs</a>
+            <select id="baDays" class="form-control form-control-sm" style="width:auto">
+              <option value="1">Last 24 hours</option>
+              <option value="7">Last 7 days</option>
+              <option value="30" selected>Last 30 days</option>
+              <option value="90">Last 90 days</option>
+              <option value="365">Last 12 months</option>
+              <option value="0">All time</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container-fluid mt-n10">
+      <div class="row" id="baTotals"></div>
+
+      <div class="card ba-card mb-4">
+        <div class="card-header bg-white">Daily views <span class="ba-help">(IST dates, hover a bar for details)</span></div>
+        <div class="card-body">
+          <div class="ba-chart" id="baChart"></div>
+          <div class="ba-axis"><span id="baAxisStart"></span><span id="baAxisEnd"></span></div>
+        </div>
+      </div>
+
+      <div class="card ba-card mb-4" id="baBlogsCard">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+          <span>Every blog</span>
+          <input type="text" class="form-control form-control-sm" id="baSearch" placeholder="Search blogs..." style="max-width:240px">
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover text-center ba-table mb-0">
+              <thead>
+                <tr>
+                  <th data-k="title" class="text-left">Blog</th>
+                  <th data-k="views" title="Times the blog was opened">Views</th>
+                  <th data-k="readers" title="Different people (browsers) who opened it">Unique readers</th>
+                  <th data-k="avgSeconds" title="Average active reading time per view (tab open and visible, reader active)">Avg read time</th>
+                  <th data-k="avgEngagedSeconds" title="Average time of readers who stayed 30 seconds or more">Avg time (real readers)</th>
+                  <th data-k="engagedRate" title="Views with 30+ seconds of reading">Read 30s+</th>
+                  <th data-k="avgScroll" title="How far into the article readers got, on average">Avg scroll</th>
+                  <th data-k="finishedRate" title="Views that reached 90% of the article">Read to end</th>
+                  <th data-k="totalMinutes">Total minutes</th>
+                  <th data-k="lastView">Last read</th>
+                </tr>
+              </thead>
+              <tbody id="baRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-lg-5 mb-4">
+          <div class="card ba-card h-100">
+            <div class="card-header bg-white">Countries</div>
+            <div class="card-body p-2"><table class="table table-sm ba-list mb-0" id="baCountries"></table></div>
+          </div>
+        </div>
+        <div class="col-lg-4 mb-4">
+          <div class="card ba-card h-100">
+            <div class="card-header bg-white">Where readers came from</div>
+            <div class="card-body p-2"><table class="table table-sm ba-list mb-0" id="baReferrers"></table></div>
+          </div>
+        </div>
+        <div class="col-lg-3 mb-4">
+          <div class="card ba-card h-100">
+            <div class="card-header bg-white">Devices</div>
+            <div class="card-body p-2"><table class="table table-sm ba-list mb-0" id="baDevices"></table></div>
+          </div>
+        </div>
+      </div>
+
+      <p class="ba-help mb-4" id="baNote">
+        Read time counts only while the blog tab is open, visible and the reader is active (scrolling, moving or tapping in the last 30 seconds).
+        Bots are not counted. No IP address, name or email is stored. Country comes from the reader's browser time zone.
+      </p>
+    </div>
+  </main>
+  <%- include("../../partials/footer") %>
+</div>
+
+<script>
+  $(window).on('load', function () { $('#preloader_admin').hide(); });
+
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var slug = params.get('slug') || '';
+    var days = params.get('days') || '30';
+    var rows = [];
+    var sortKey = 'views', sortDir = -1;
+
+    $('#baDays').val(days);
+    if (slug) { $('#baBack').removeClass('d-none'); $('#baBlogsCard').hide(); }
+
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function dur(sec) {
+      sec = Math.round(sec || 0);
+      if (sec < 60) return sec + 's';
+      var m = Math.floor(sec / 60), s = sec % 60;
+      if (m < 60) return m + 'm ' + (s < 10 ? '0' : '') + s + 's';
+      return Math.floor(m / 60) + 'h ' + (m % 60) + 'm';
+    }
+    function num(n) { return Number(n || 0).toLocaleString('en-IN'); }
+    function ago(d) {
+      if (!d) return '-';
+      var diff = (Date.now() - new Date(d).getTime()) / 1000;
+      if (diff < 3600) return Math.max(1, Math.round(diff / 60)) + ' min ago';
+      if (diff < 86400) return Math.round(diff / 3600) + ' hr ago';
+      return Math.round(diff / 86400) + ' days ago';
+    }
+    function meter(p) { return '<div class="d-flex align-items-center"><div class="ba-meter flex-grow-1 mr-2"><div style="width:' + p + '%"></div></div>' + p + '%</div>'; }
+
+    function card(label, value, sub, icon) {
+      return '<div class="col-xl-2 col-md-4 col-6 mb-4"><div class="card ba-card h-100"><div class="card-body">' +
+        '<div class="ba-label"><i class="fad ' + icon + ' mr-1"></i>' + label + '</div>' +
+        '<div class="ba-stat mt-1">' + value + '</div><div class="ba-sub">' + sub + '</div></div></div></div>';
+    }
+
+    function renderTotals(t) {
+      $('#baTotals').html(
+        card('Views', num(t.views), 'times blogs were opened', 'fa-eye') +
+        card('Unique readers', num(t.readers), 'different people', 'fa-users') +
+        card('Avg read time', dur(t.avgSeconds), 'per view', 'fa-clock') +
+        card('Real readers', t.engagedRate + '%', num(t.engaged) + ' read 30s+ (avg ' + dur(t.avgEngagedSeconds) + ')', 'fa-book-reader') +
+        card('Avg scroll', t.avgScroll + '%', 'of the article', 'fa-arrows-alt-v') +
+        card('Read to end', t.finishedRate + '%', num(t.finished) + ' views, ' + num(t.totalMinutes) + ' min total', 'fa-flag-checkered')
+      );
+    }
+
+    function renderChart(daily) {
+      var max = Math.max.apply(null, daily.map(function (d) { return d.views; }).concat([1]));
+      $('#baChart').html(daily.length ? daily.map(function (d) {
+        return '<div class="ba-bar" style="height:' + Math.round(d.views / max * 100) + '%" title="' + d.day + ': ' +
+          d.views + ' views, ' + d.readers + ' readers, avg ' + dur(d.avgSeconds) + '"></div>';
+      }).join('') : '<div class="text-muted w-100 text-center align-self-center">No reads yet in this period</div>');
+      $('#baAxisStart').text(daily.length ? daily[0].day : '');
+      $('#baAxisEnd').text(daily.length ? daily[daily.length - 1].day : '');
+    }
+
+    function renderList(id, list, total) {
+      $(id).html(list.length ? '<tr><th>Name</th><th class="text-right">Views</th><th class="text-right">Readers</th><th class="text-right">Avg time</th></tr>' + list.map(function (r) {
+        var pct = total ? Math.round(r.views / total * 100) : 0;
+        return '<tr><td>' + esc(r.name) + ' <span class="text-muted">(' + pct + '%)</span></td><td class="text-right">' + num(r.views) +
+          '</td><td class="text-right">' + num(r.readers) + '</td><td class="text-right">' + dur(r.avgSeconds) + '</td></tr>';
+      }).join('') : '<tr><td class="text-muted">No data yet</td></tr>');
+    }
+
+    function renderRows() {
+      var q = ($('#baSearch').val() || '').toLowerCase();
+      var list = rows.filter(function (r) { return !q || (r.title + ' ' + r.slug).toLowerCase().indexOf(q) !== -1; });
+      list.sort(function (a, b) {
+        var x = a[sortKey], y = b[sortKey];
+        if (sortKey === 'title') return sortDir * String(x).localeCompare(String(y));
+        if (sortKey === 'lastView') { x = x ? new Date(x).getTime() : 0; y = y ? new Date(y).getTime() : 0; }
+        return sortDir * ((x || 0) - (y || 0));
+      });
+      $('#baRows').html(list.length ? list.map(function (r) {
+        return '<tr><td class="ba-title"><a href="/blog-analytics?slug=' + encodeURIComponent(r.slug) + '&days=' + days + '">' + esc(r.title) + '</a>' +
+          ' <a href="https://fantasyappdevelopment.com/blogs/' + encodeURIComponent(r.slug) + '" target="_blank" rel="noopener" title="Open blog"><i class="fa fa-external-link-alt fa-xs"></i></a>' +
+          (r.date ? '<div class="ba-sub">Published ' + esc(r.date) + '</div>' : '') + '</td>' +
+          '<td><b>' + num(r.views) + '</b></td><td>' + num(r.readers) + '</td><td>' + dur(r.avgSeconds) + '</td><td>' + dur(r.avgEngagedSeconds) + '</td>' +
+          '<td>' + meter(r.engagedRate) + '</td><td>' + meter(r.avgScroll) + '</td><td>' + meter(r.finishedRate) + '</td>' +
+          '<td>' + num(r.totalMinutes) + '</td><td>' + ago(r.lastView) + '</td></tr>';
+      }).join('') : '<tr><td colspan="10" class="text-muted">No blogs found</td></tr>');
+    }
+
+    function load() {
+      $.getJSON('/blog-analytics-data', { days: days, slug: slug }).done(function (res) {
+        var d = res.data;
+        if (slug) {
+          $('#baSubtitle').html(esc(d.blogTitle) + ' &middot; <a class="text-white" href="https://fantasyappdevelopment.com/blogs/' + encodeURIComponent(slug) + '" target="_blank" rel="noopener"><u>open blog</u></a>');
+        }
+        if (d.trackingSince) {
+          $('#baNote').append(' Tracking started on ' + new Date(d.trackingSince).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) + '; older visits are not included.');
+        }
+        renderTotals(d.totals);
+        renderChart(d.daily);
+        renderList('#baCountries', d.countries, d.totals.views);
+        renderList('#baReferrers', d.referrers, d.totals.views);
+        renderList('#baDevices', d.devices, d.totals.views);
+        rows = d.perBlog;
+        renderRows();
+      }).fail(function () {
+        $('#baTotals').html('<div class="col-12"><div class="alert alert-danger">Could not load blog analytics. Please refresh.</div></div>');
+      });
+    }
+
+    $('#baDays').on('change', function () {
+      params.set('days', this.value);
+      location.search = params.toString();
+    });
+    $('#baSearch').on('keyup change', renderRows);
+    $('.ba-table th').on('click', function () {
+      var k = $(this).data('k');
+      if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = k === 'title' ? 1 : -1; }
+      renderRows();
+    });
+
+    load();
+  })();
+</script>
