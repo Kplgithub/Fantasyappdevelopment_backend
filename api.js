@@ -10,7 +10,8 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "/src/api/views"));
-app.use(express.static(path.join(__dirname, "/public")));
+// redirect:false so a folder like public/portfolio does not hijack the /portfolio API route
+app.use(express.static(path.join(__dirname, "/public"), { redirect: false }));
 
 const flash = require("connect-flash");
 app.use(flash());
