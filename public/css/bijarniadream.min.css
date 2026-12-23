@@ -223,3 +223,7 @@ label, .control-label, .form-label { font-weight: 500; color: var(--adm-navy); f
 @media (max-width: 991.98px) {
   body:not(.sidenav-toggled) #layoutSidenav_nav .shadow-right { box-shadow: none; }
 }
+/* Icon boxes stay centred whatever icon font is used. */
+.sidenav .nav-link .nav-link-icon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.page-header .page-header-content .page-header-title .page-header-icon { display: inline-flex; align-items: center; }
+.border-left-lg.border-primary { border-left-color: #1078f8 !important; }
