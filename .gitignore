@@ -1,3 +1,10 @@
-public
+# Uploaded images live on the server only; the admin theme files are tracked.
+public/*
+!public/css/
+!public/js/
+!public/ckeditor/
+!public/logo.png
+!public/brand-logo.png
+!public/avtar1.png
 node_modules
 .env
