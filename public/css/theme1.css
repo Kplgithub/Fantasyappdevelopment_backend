@@ -1,0 +1,13 @@
+/* Fantasy App Development admin colours (rebuilt 2026-12-23). */
+.bg-primary { background-color: #1c223f !important; }
+.text-primary { color: #1078f8 !important; }
+.btn-primary { background-color: #1078f8; border-color: #1078f8; color: #fff; }
+.btn-primary:hover, .btn-primary:focus, .btn-primary:active { background-color: #0a63d1 !important; border-color: #0a63d1 !important; }
+.btn-outline-primary { color: #1078f8; border-color: #1078f8; }
+.btn-outline-primary:hover { background-color: #1078f8; color: #fff; }
+a { color: #1078f8; }
+a:hover { color: #0a63d1; }
+.page-link { color: #1078f8; }
+.page-item.active .page-link { background-color: #1078f8; border-color: #1078f8; }
+.custom-control-input:checked ~ .custom-control-label::before { background-color: #1078f8; border-color: #1078f8; }
+body.bg-primary { background: radial-gradient(circle at 20% 10%, #2f4fb3 0%, #1c223f 55%, #11152b 100%) fixed !important; }
