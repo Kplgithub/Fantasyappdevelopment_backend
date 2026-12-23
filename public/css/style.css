@@ -1,11 +1,4 @@
-/* Admin extras (rebuilt 2026-12-23). Font Awesome Free stands in for the old Pro kit. */
-@import url("https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css");
-
-/* Pro-only styles (duotone / light) fall back to the free solid set. */
-.fad, .fal { font-family: "Font Awesome 5 Free" !important; font-weight: 900 !important; font-style: normal; }
-.fad::after { content: none !important; }
-.fa-home-heart::before { content: "\f015"; }   /* home */
-.fa-pencil::before { content: "\f303"; }       /* pencil-alt */
+/* Admin extras (rebuilt 2026-12-23). Icons come from the Font Awesome Pro kit linked in head.ejs. */
 
 /* DataTables */
 .dataTables_wrapper .dataTables_filter input,
