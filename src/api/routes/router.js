@@ -19,6 +19,7 @@ const portfolioCategoryController = require('../controller/portfolioCategoryCont
 const formController = require('../controller/formController');
 const testimonialsController = require("../controller/testimonialsController");
 const blogReadController = require("../controller/blogReadController");
+const mathCaptcha = require("../utils/mathCaptcha");
 
 
 
@@ -31,6 +32,10 @@ router.post("/blog-read", express.text({ type: "*/*", limit: "2kb" }), blogReadC
 router.get("/portfolio", portfolioController.portfolio);
 
 router.get("/portfolio-categories", portfolioCategoryController.getPortfolioCategories);
+router.get('/form-captcha', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json(mathCaptcha.newChallenge());
+});
 router.post('/get-form-data',formFields.none(), formController.getFormData);
 router.get("/testimonials", testimonialsController.testimonials)
 
