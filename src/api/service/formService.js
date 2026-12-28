@@ -1,5 +1,6 @@
 const axios = require("axios");
 const formModel = require("../../models/formModel");
+const mathCaptcha = require("../utils/mathCaptcha");
 
 
 const COUNTRY_CODE_MAP = {
@@ -411,52 +412,63 @@ exports.getFormData = async (req, res, next) => {
             };
         }
 
-        // 1. Validate reCAPTCHA token
-        const recaptchaToken = req.body["g-recaptcha-response"];
-        if (!recaptchaToken) {
-            console.warn("⚠️ Missing reCAPTCHA token from:", req.ip);
-            return{
-                success: false,
-                message: "Please complete the CAPTCHA",
-            };
+        // 1. Number CAPTCHA ("4 + 7 = ?") from GET /form-captcha.
+        let captchaResponse = { data: {} };
+        if (req.body.captchaToken) {
+            if (!mathCaptcha.verify(req.body.captchaToken, req.body.captchaAnswer)) {
+                return {
+                    success: false,
+                    code: "captcha",
+                    message: "Wrong answer to the number question. Please try the new one.",
+                };
+            }
+        } else {
+            // Older cached pages still send a reCAPTCHA token.
+            const recaptchaToken = req.body["g-recaptcha-response"];
+            if (!recaptchaToken) {
+                console.warn("⚠️ Missing reCAPTCHA token from:", req.ip);
+                return{
+                    success: false,
+                    message: "Please complete the CAPTCHA",
+                };
+            }
+ 
+            // 2. Verify reCAPTCHA with Google
+            const verificationURL = "https://www.google.com/recaptcha/api/siteverify";
+ 
+            try {
+                captchaResponse = await axios.post(verificationURL, null, {
+                    params: {
+                        secret: process.env.SECRETKEY,
+                        response: recaptchaToken,
+                    },
+                    timeout: 5000, // 5 second timeout
+                });
+            } catch (captchaError) {
+                console.error("❌ reCAPTCHA verification error:", captchaError.message);
+                return{
+                    success: false,
+                    message: "Could not reach the CAPTCHA service. Please try again.",
+                };
+            }
+            console.log("Google reCAPTCHA Response:", captchaResponse.data);
+ 
+            const errorCodes = captchaResponse.data["error-codes"] || [];
+            const keySetupProblem = errorCodes.some((c) => KEY_SETUP_ERRORS.includes(c));
+            if (!captchaResponse.data.success && keySetupProblem) {
+                // Don't lose real leads because of a server key mismatch: accept
+                // (honeypot + rate limit still apply) and log loudly so it gets fixed.
+                console.error("❌ reCAPTCHA key setup problem (SECRETKEY does not match the site key). Accepting submission. Codes:", errorCodes.join(", "));
+            } else if (!captchaResponse.data.success) {
+                console.warn("⚠️ reCAPTCHA failed for IP:", req.ip, "Score:", captchaResponse.data.score);
+                const codes = errorCodes.join(", ");
+                return{
+                    success: false,
+                    message: codes ? `CAPTCHA verification failed (${codes}). Please try again.` : "CAPTCHA verification failed. Please try again.",
+                };
+            }
         }
- 
-        // 2. Verify reCAPTCHA with Google
-        const verificationURL = "https://www.google.com/recaptcha/api/siteverify";
- 
-        let captchaResponse;
-        try {
-            captchaResponse = await axios.post(verificationURL, null, {
-                params: {
-                    secret: process.env.SECRETKEY,
-                    response: recaptchaToken,
-                },
-                timeout: 5000, // 5 second timeout
-            });
-        } catch (captchaError) {
-            console.error("❌ reCAPTCHA verification error:", captchaError.message);
-            return{
-                success: false,
-                message: "Could not reach the CAPTCHA service. Please try again.",
-            };
-        }
-        console.log("Google reCAPTCHA Response:", captchaResponse.data);
- 
-        const errorCodes = captchaResponse.data["error-codes"] || [];
-        const keySetupProblem = errorCodes.some((c) => KEY_SETUP_ERRORS.includes(c));
-        if (!captchaResponse.data.success && keySetupProblem) {
-            // Don't lose real leads because of a server key mismatch: accept
-            // (honeypot + rate limit still apply) and log loudly so it gets fixed.
-            console.error("❌ reCAPTCHA key setup problem (SECRETKEY does not match the site key). Accepting submission. Codes:", errorCodes.join(", "));
-        } else if (!captchaResponse.data.success) {
-            console.warn("⚠️ reCAPTCHA failed for IP:", req.ip, "Score:", captchaResponse.data.score);
-            const codes = errorCodes.join(", ");
-            return{
-                success: false,
-                message: codes ? `CAPTCHA verification failed (${codes}). Please try again.` : "CAPTCHA verification failed. Please try again.",
-            };
-        }
- 
+
         // 3. Extract and validate form data
         const formData = {
     name: sanitizeInput(req.body.name),
