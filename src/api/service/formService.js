@@ -402,16 +402,20 @@ exports.getFormData = async (req, res, next) => {
             console.error("❌ reCAPTCHA verification error:", captchaError.message);
             return{
                 success: false,
-                message: "CAPTCHA verification failed",
+                message: "Could not reach the CAPTCHA service. Please try again.",
             };
         }
         console.log("Google reCAPTCHA Response:", captchaResponse.data);
  
         if (!captchaResponse.data.success) {
             console.warn("⚠️ reCAPTCHA failed for IP:", req.ip, "Score:", captchaResponse.data.score);
+            const codes = (captchaResponse.data["error-codes"] || []).join(", ");
+            if (!process.env.SECRETKEY || codes.includes("secret")) {
+                console.error("❌ reCAPTCHA secret key is missing or invalid (SECRETKEY env). Codes:", codes);
+            }
             return{
                 success: false,
-                message: "CAPTCHA verification failed",
+                message: codes ? `CAPTCHA verification failed (${codes}). Please try again.` : "CAPTCHA verification failed. Please try again.",
             };
         }
  

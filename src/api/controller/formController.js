@@ -14,13 +14,16 @@ exports.getFormData = async (req, res) => {
         } else {
             return res.status(400).json({
                 status: result.success,
+                error: result.message,
+                message: result.message,
                 data: []
             })
         }
     } catch (error) {
         console.log(error);
-        res.json({
+        res.status(500).json({
             status: 500,
+            error: "Something went wrong. Please try again.",
             message: "Something Went Wrong"
         })
 
