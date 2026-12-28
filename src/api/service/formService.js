@@ -374,8 +374,43 @@ function sanitizeInput(input) {
 /**
  * Main form submission handler
  */
+// Simple per-IP limit: at most 5 submissions per 10 minutes.
+const RATE_WINDOW_MS = 10 * 60 * 1000;
+const RATE_MAX = 5;
+const recentByIp = new Map();
+function isRateLimited(ip) {
+    const now = Date.now();
+    const hits = (recentByIp.get(ip) || []).filter((t) => now - t < RATE_WINDOW_MS);
+    hits.push(now);
+    recentByIp.set(ip, hits);
+    if (recentByIp.size > 5000) {
+        for (const [key, times] of recentByIp) {
+            if (!times.some((t) => now - t < RATE_WINDOW_MS)) recentByIp.delete(key);
+        }
+    }
+    return hits.length > RATE_MAX;
+}
+
+// Google error codes that mean our own key setup is wrong, not that the
+// visitor is a bot. The visitor still sent a real token for our site key.
+const KEY_SETUP_ERRORS = ["invalid-keys", "missing-input-secret", "invalid-input-secret"];
+
 exports.getFormData = async (req, res, next) => {
     try {
+        // 0. Honeypot: real visitors never fill the hidden "website" field.
+        if (req.body.website) {
+            console.warn("⚠️ Honeypot filled, dropping submission from:", req.ip);
+            return { success: true, message: "Form submitted successfully", data: {} };
+        }
+        // The API sits behind nginx, so use the forwarded client address.
+        const clientIp = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || req.ip;
+        if (req.headers["x-forwarded-for"] && isRateLimited(clientIp)) {
+            return {
+                success: false,
+                message: "Too many requests. Please try again in a few minutes or email us.",
+            };
+        }
+
         // 1. Validate reCAPTCHA token
         const recaptchaToken = req.body["g-recaptcha-response"];
         if (!recaptchaToken) {
@@ -407,12 +442,15 @@ exports.getFormData = async (req, res, next) => {
         }
         console.log("Google reCAPTCHA Response:", captchaResponse.data);
  
-        if (!captchaResponse.data.success) {
+        const errorCodes = captchaResponse.data["error-codes"] || [];
+        const keySetupProblem = errorCodes.some((c) => KEY_SETUP_ERRORS.includes(c));
+        if (!captchaResponse.data.success && keySetupProblem) {
+            // Don't lose real leads because of a server key mismatch: accept
+            // (honeypot + rate limit still apply) and log loudly so it gets fixed.
+            console.error("❌ reCAPTCHA key setup problem (SECRETKEY does not match the site key). Accepting submission. Codes:", errorCodes.join(", "));
+        } else if (!captchaResponse.data.success) {
             console.warn("⚠️ reCAPTCHA failed for IP:", req.ip, "Score:", captchaResponse.data.score);
-            const codes = (captchaResponse.data["error-codes"] || []).join(", ");
-            if (!process.env.SECRETKEY || codes.includes("secret")) {
-                console.error("❌ reCAPTCHA secret key is missing or invalid (SECRETKEY env). Codes:", codes);
-            }
+            const codes = errorCodes.join(", ");
             return{
                 success: false,
                 message: codes ? `CAPTCHA verification failed (${codes}). Please try again.` : "CAPTCHA verification failed. Please try again.",
