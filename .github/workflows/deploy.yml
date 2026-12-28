@@ -11,7 +11,10 @@ jobs:
     steps:
       - name: Deploy to EC2 via SSH
         uses: appleboy/ssh-action@v1.0.3
+        env:
+          RECAPTCHA_SECRET_KEY: ${{ secrets.RECAPTCHA_SECRET_KEY }}
         with:
+          envs: RECAPTCHA_SECRET_KEY
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
@@ -31,9 +34,24 @@ jobs:
             echo "📦 Installing dependencies..."
             npm install --omit=dev || { echo "❌ npm install failed, skipping PM2 reload"; exit 1; }
 
+            # Keep the contact form's reCAPTCHA secret in sync with the
+            # RECAPTCHA_SECRET_KEY repo secret (it must match the site key
+            # used on the website). Skipped when the secret is not set.
+            if [ -n "$RECAPTCHA_SECRET_KEY" ]; then
+              for f in .env .env.staging .env.local; do
+                [ -f "$f" ] || continue
+                grep -v '^SECRETKEY=' "$f" > "$f.tmp"; mv "$f.tmp" "$f"
+                printf 'SECRETKEY=%s\n' "$RECAPTCHA_SECRET_KEY" >> "$f"
+                echo "🔑 Updated SECRETKEY in $f"
+              done
+              # Also hand it to PM2 directly, so an old value cached in the
+              # process env can't win over .env.
+              export SECRETKEY="$RECAPTCHA_SECRET_KEY"
+            fi
+
             echo "🔄 Reloading PM2 processes..."
-            pm2 reload fantasy-admin || pm2 restart fantasy-admin || pm2 start index.js --name "fantasy-admin"
-            pm2 reload fantasy-api || pm2 restart fantasy-api || pm2 start api.js --name "fantasy-api"
+            pm2 reload fantasy-admin --update-env || pm2 restart fantasy-admin --update-env || pm2 start index.js --name "fantasy-admin"
+            pm2 reload fantasy-api --update-env || pm2 restart fantasy-api --update-env || pm2 start api.js --name "fantasy-api"
             pm2 save
 
             echo "✅ Admin & API Deployment successful!"
