@@ -8,3 +8,4 @@ public/*
 !public/avtar1.png
 node_modules
 .env
+!public/admin-assets/

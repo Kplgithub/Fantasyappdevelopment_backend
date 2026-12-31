@@ -148,10 +148,12 @@ input:checked + .slider:before {
 
                       <div class="col-6">
                         <div class="form-group my-3">
-                          <label for="date" class="control-label text-bold">Date*</label>
-                          <input value="" placeholder="Enter Date"
-                            class="form-control form-control-solid datetimepickerget" data-date-format="yyyy-mm-dd"
-                            name="date" type="date" required autocomplete="off">
+                          <label for="blogDate" class="control-label text-bold">Publish date &amp; time (IST)*</label>
+                          <div class="d-flex" style="gap:.5rem">
+                            <input value="" id="blogDate" class="form-control form-control-solid" name="date" type="date" required autocomplete="off" style="flex:1.4">
+                            <input value="" id="blogTime" class="form-control form-control-solid" name="time" type="time" autocomplete="off" style="flex:1" title="Optional. Leave empty to go live at the start of the day.">
+                          </div>
+                          <small class="form-text adm-muted" id="blogWhenHelp">Time is optional. A future date or time schedules the blog; it goes live on its own at that moment.</small>
                         </div>
                       </div>
                       <div class="col-6">
@@ -258,7 +260,24 @@ input:checked + .slider:before {
 
           </div>
         </main>
-        <%- include("../../partials/footer") %>
+        <script>
+  (function () {
+    var d = document.getElementById('blogDate'), t = document.getElementById('blogTime'), h = document.getElementById('blogWhenHelp');
+    if (!d) return;
+    var base = h.textContent;
+    function istNow() { return new Date(Date.now() + 330 * 60000).toISOString(); }
+    if (!d.value) d.value = istNow().slice(0, 10);
+    function upd() {
+      if (!d.value) { h.textContent = base; return; }
+      var when = d.value + 'T' + (t.value || '00:00');
+      var now = istNow().slice(0, 16);
+      var nice = new Date(when + ':00+05:30').toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+      h.innerHTML = when > now ? '<b style="color:#d98a00">Scheduled:</b> goes live on ' + nice + ' IST (if status is on).' : '<b style="color:#12a150">Live now</b> (if status is on). Shown as published ' + (t.value ? nice + ' IST' : d.value) + '.';
+    }
+    d.addEventListener('change', upd); t.addEventListener('input', upd); upd();
+  })();
+</script>
+<%- include("../../partials/footer") %>
 
           <script>
             let faqIndex = 0;

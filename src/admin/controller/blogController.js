@@ -51,14 +51,14 @@ exports.viewBlog_page_data = async (req, res, next) => {
     try {
         const result = await blogService.viewBlog_page_data(req, res);
 
-        let json_data = JSON.stringify({
+        res.json({
             draw: result.draw,
-            recordsTotal: result.recordsTotal,
-            recordsFiltered: result.recordsFiltered,
+            recordsTotal: result.recordsTotal || 0,
+            recordsFiltered: result.recordsFiltered || 0,
+            summary: result.summary,
+            authors: result.authors || [],
             data: result.data || [],
         });
-
-        res.send(json_data);
 
     } catch (error) {
         console.log(error)
@@ -160,5 +160,23 @@ exports.blogAnalytics_data = async (req, res, next) => {
     } catch (error) {
         console.log(error);
         res.status(500).json({ status: false, message: "Could not load blog analytics" });
+    }
+};
+
+
+// Full read-only view of one blog: content, image, SEO fields, FAQs and reading stats.
+exports.blog_preview = async (req, res, next) => {
+    try {
+        res.locals.message = req.flash();
+        const data = await blogService.blog_preview(req);
+        if (!data) {
+            req.flash("error", "Blog not found");
+            return res.redirect("/view-blog-page");
+        }
+        res.render("blogs/previewBlog", { sessiondata: req.session.data, ...data });
+    } catch (error) {
+        console.log(error);
+        req.flash("error", "Could not open this blog");
+        res.redirect("/view-blog-page");
     }
 };

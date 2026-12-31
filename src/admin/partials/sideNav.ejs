@@ -1,198 +1,218 @@
+<%
+  const P = (sessiondata && sessiondata.permissions) || {};
+  const has = (group, item) => Array.isArray(P[group]) && P[group].includes(item);
+  const any = (group) => Array.isArray(P[group]) && P[group].length > 0;
+  const I = {
+    home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+    blog: '<path d="M4 4h12l4 4v12H4z"/><path d="M8 9h6M8 13h8M8 17h5"/>',
+    chart: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+    leads: '<path d="M4 4h16v12H5.5L4 17.5z"/><path d="M8 9h8M8 12h5"/>',
+    work: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    folder: '<path d="M3 6h6l2 2h10v11H3z"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+    out: '<path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/>',
+    chev: '<path d="M9 6l6 6-6 6"/>'
+  };
+  const icon = (k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + I[k] + '</svg>';
+%>
 <div id="layoutSidenav_nav">
-    <nav class="sidenav shadow-right sidenav-light">
+    <nav class="sidenav adm-sidenav" aria-label="Admin menu">
         <div class="sidenav-menu">
+            <div class="adm-nav" id="accordionSidenav">
 
-            <div class="nav accordion" id="accordionSidenav">
-                <div class="sidenav-menu-heading"></div>
-                <a class="nav-link" href="/">
-                    <div class="nav-link-icon"><i class="fad fa-home-heart"></i></div> Dashboard
-                </a>
-
-                <div class="sidenav-menu-heading">Modules</div>
-
-                <!-- ------------------------Category Manager---------------- -->
-                <% if (sessiondata?.permissions?.category_manager && sessiondata.permissions.category_manager.length > 0) { %>
-                <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse"
-                    data-target="#collapse-category-manager" aria-expanded="false"
-                    aria-controls="collapse-category-manager">
-                    <div class="nav-link-icon"><i class="fad fa-folder"></i></div>
-                    Category Manager
-                    <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                </a>
-                <div class="collapse" id="collapse-category-manager" data-parent="#accordionSidenav">
-                    <!-- FIX: Unique id for nested accordion -->
-                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-category">
-                        <% sessiondata.permissions.category_manager.forEach(permission => { %>
-                            <% if (permission === 'Add New Category') { %>
-                                <a class="nav-link" href="/add-Category">Add New Category</a>
-                            <% } else if (permission === 'View All Categories') { %>
-                                <a class="nav-link" href="/view-all-category">View All Category</a>
-                            <% } %>
-                        <% }); %>
-                    </nav>
+                <div class="adm-nav-search">
+                    <%- icon('search') %>
+                    <input type="search" id="admNavSearch" placeholder="Search menu..." aria-label="Search menu" autocomplete="off">
                 </div>
-                <% } %>     
-                
-                
-                <!-- ------------------------Form Manager---------------- -->
-                <% if (sessiondata?.permissions?.form_manager && sessiondata.permissions.form_manager.length > 0) { %>
-                <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse"
-                    data-target="#collapse-form-manager" aria-expanded="false"
-                    aria-controls="collapse-form-manager">
-                    <div class="nav-link-icon"><i class="fad fa-file-alt"></i></div>
-                    Form Manager
-                    <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+
+                <div class="adm-nav-heading">Overview</div>
+                <a class="adm-link" href="/" data-match="/" title="Dashboard">
+                    <span class="adm-ico"><%- icon('home') %></span><span class="adm-label">Dashboard</span>
                 </a>
-                <div class="collapse" id="collapse-form-manager" data-parent="#accordionSidenav">
-                    <!-- FIX: Unique id for nested accordion -->
-                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-form">
-                        <% sessiondata.permissions.form_manager.forEach(permission => { %>
-                            <% if (permission === 'View All Request') { %>
-                                <a class="nav-link" href="/view_all_form_request">View All Requests</a>
-                            <% } else if (permission === 'Assigned Lead') { %>
-                                <a class="nav-link" href="/assignLeadPage">Assigned Lead</a>
-                            <% } %>
-                        <% }); %>
-                    </nav>
+
+                <% if (any('blogs_manager')) { %>
+                <div class="adm-nav-heading">Content</div>
+                <div class="adm-group" data-group="blogs">
+                    <button type="button" class="adm-link adm-group-btn" title="Blogs">
+                        <span class="adm-ico"><%- icon('blog') %></span><span class="adm-label">Blogs</span>
+                        <span class="adm-count" data-count="blogs"></span>
+                        <span class="adm-chev"><%- icon('chev') %></span>
+                    </button>
+                    <div class="adm-sub">
+                        <div class="adm-sub-title">Blogs</div>
+                        <% if (has('blogs_manager', 'View Blogs')) { %>
+                            <a class="adm-sublink" href="/view-blog-page" data-match="/view-blog-page" data-state="">All blogs</a>
+                            <a class="adm-sublink" href="/view-blog-page?state=live" data-match="/view-blog-page" data-state="live">Live <span class="adm-count" data-count="live"></span></a>
+                            <a class="adm-sublink" href="/view-blog-page?state=scheduled" data-match="/view-blog-page" data-state="scheduled">Scheduled <span class="adm-count adm-count-warn" data-count="scheduled"></span></a>
+                            <a class="adm-sublink" href="/view-blog-page?state=draft" data-match="/view-blog-page" data-state="draft">Drafts <span class="adm-count" data-count="draft"></span></a>
+                        <% } %>
+                        <% if (has('blogs_manager', 'Add Blogs')) { %>
+                            <a class="adm-sublink" href="/blog" data-match="/blog">Add new blog</a>
+                        <% } %>
+                    </div>
+                </div>
+                <a class="adm-link" href="/blog-analytics" data-match="/blog-analytics" title="Blog analytics">
+                    <span class="adm-ico"><%- icon('chart') %></span><span class="adm-label">Blog analytics</span>
+                </a>
+                <% } %>
+
+                <% if (any('form_manager')) { %>
+                <div class="adm-nav-heading">Leads</div>
+                <div class="adm-group" data-group="leads">
+                    <button type="button" class="adm-link adm-group-btn" title="Leads">
+                        <span class="adm-ico"><%- icon('leads') %></span><span class="adm-label">Contact leads</span>
+                        <span class="adm-count adm-count-hot" data-count="leadsOpen" title="Not assigned yet"></span>
+                        <span class="adm-chev"><%- icon('chev') %></span>
+                    </button>
+                    <div class="adm-sub">
+                        <div class="adm-sub-title">Contact leads</div>
+                        <% if (has('form_manager', 'View All Request')) { %>
+                            <a class="adm-sublink" href="/view_all_form_request" data-match="/view_all_form_request">All requests</a>
+                        <% } %>
+                        <% if (has('form_manager', 'Assigned Lead')) { %>
+                            <a class="adm-sublink" href="/assignLeadPage" data-match="/assignLeadPage">Assigned leads</a>
+                        <% } %>
+                    </div>
                 </div>
                 <% } %>
 
-              
+                <% if (any('portfolio_manager') || any('testimonial_manager') || any('category_manager')) { %>
+                <div class="adm-nav-heading">Website</div>
+                <% } %>
 
-                <!-- ------------------------Blogs Manager---------------- -->
-                <% if (sessiondata?.permissions?.blogs_manager && sessiondata.permissions.blogs_manager.length > 0) { %>
-                <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse"
-                    data-target="#collapse-blogs-manager" aria-expanded="false" aria-controls="collapse-blogs-manager">
-                    <div class="nav-link-icon"><i class="fad fa-blog"></i></div>
-                    Blogs
-                    <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                </a>
-                <div class="collapse" id="collapse-blogs-manager" data-parent="#accordionSidenav">
-                    <!-- FIX: Unique id for nested accordion -->
-                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-blogs">
-                        <% sessiondata.permissions.blogs_manager.forEach(permission => { %>
-                            <% if (permission === 'Add Blogs') { %>
-                                <a class="nav-link" href="/blog">Add Blog</a>
-                            <% } else if (permission === 'View Blogs') { %>
-                                <a class="nav-link" href="/view-blog-page">View Blogs</a>
-                            <% } %>
-                        <% }); %>
-                        <a class="nav-link" href="/blog-analytics">Blog Analytics</a>
-                    </nav>
+                <% if (any('portfolio_manager')) { %>
+                <div class="adm-group" data-group="portfolio">
+                    <button type="button" class="adm-link adm-group-btn" title="Portfolio">
+                        <span class="adm-ico"><%- icon('work') %></span><span class="adm-label">Portfolio</span>
+                        <span class="adm-chev"><%- icon('chev') %></span>
+                    </button>
+                    <div class="adm-sub">
+                        <div class="adm-sub-title">Portfolio</div>
+                        <% if (has('portfolio_manager', 'View All Items')) { %><a class="adm-sublink" href="/view-all-portfolio" data-match="/view-all-portfolio">All projects</a><% } %>
+                        <% if (has('portfolio_manager', 'Add New Item')) { %><a class="adm-sublink" href="/add-portfolio" data-match="/add-portfolio">Add project</a><% } %>
+                        <% if (has('portfolio_manager', 'View Category')) { %><a class="adm-sublink" href="/view-all-portfolio-categories" data-match="/view-all-portfolio-categories">Categories</a><% } %>
+                        <% if (has('portfolio_manager', 'Add Category')) { %><a class="adm-sublink" href="/add-portfolio-category" data-match="/add-portfolio-category">Add category</a><% } %>
+                    </div>
                 </div>
                 <% } %>
 
-                <!-- ------------------------Portfolio Manager---------------- -->
-                <% if (sessiondata?.permissions?.portfolio_manager && sessiondata.permissions.portfolio_manager.length > 0) { %>
-                <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse"
-                    data-target="#collapse-portfolio-manager" aria-expanded="false" aria-controls="collapse-portfolio-manager">
-                    <div class="nav-link-icon"><i class="fad fa-images"></i></div>
-                    Portfolio Manager
-                    <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                </a>
-                <div class="collapse" id="collapse-portfolio-manager" data-parent="#accordionSidenav">
-                    <!-- FIX: Unique id for nested accordion -->
-                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-portfolio">
-                        <% sessiondata.permissions.portfolio_manager.forEach(permission => { %>
-                            <% if (permission === 'Add New Item') { %>
-                                <a class="nav-link" href="/add-portfolio">Add New Item</a>
-                            <% } else if (permission === 'View All Items') { %>
-                                <a class="nav-link" href="/view-all-portfolio">View All Item</a>
-                            <% } else if (permission === 'Add Category') { %>
-                                <a class="nav-link" href="/add-portfolio-category">Add Category</a>
-                            <% } else if (permission === 'View Category') { %>
-                                <a class="nav-link" href="/view-all-portfolio-categories">View Categories</a>
-                            <% } %>
-                        <% }); %>
-                    </nav>
+                <% if (any('testimonial_manager')) { %>
+                <div class="adm-group" data-group="testimonials">
+                    <button type="button" class="adm-link adm-group-btn" title="Testimonials">
+                        <span class="adm-ico"><%- icon('star') %></span><span class="adm-label">Testimonials</span>
+                        <span class="adm-chev"><%- icon('chev') %></span>
+                    </button>
+                    <div class="adm-sub">
+                        <div class="adm-sub-title">Testimonials</div>
+                        <% if (has('testimonial_manager', 'View Testimonial')) { %><a class="adm-sublink" href="/view-testimonials-page" data-match="/view-testimonials-page">All testimonials</a><% } %>
+                        <% if (has('testimonial_manager', 'Add Testimonial')) { %><a class="adm-sublink" href="/testimonials" data-match="/testimonials">Add testimonial</a><% } %>
+                    </div>
                 </div>
                 <% } %>
 
-                 <!-- ------------------------Testimonials Manager---------------- -->
-                <% if (sessiondata?.permissions?.testimonial_manager && sessiondata.permissions.testimonial_manager.length > 0) { %>
-                <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse"
-                    data-target="#collapse-testimonial-manager" aria-expanded="false" aria-controls="collapse-testimonial-manager">
-                    <div class="nav-link-icon"><i class="fad fa-circle-notch"></i></div>
-                    Testimonials Manager
-                    <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                </a>
-                <div class="collapse" id="collapse-testimonial-manager" data-parent="#accordionSidenav">
-                    <!-- FIX: Unique id for nested accordion -->
-                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-testimonial">
-                        <% sessiondata.permissions.testimonial_manager.forEach(permission => { %>
-                            <% if (permission === 'Add Testimonial') { %>
-                                <a class="nav-link" href="/testimonials">Add Testimonials</a>
-                            <% } else if (permission === 'View Testimonial') { %>
-                                <a class="nav-link" href="/view-testimonials-page">View Testimonials</a>
-                            <% } %>
-                        <% }); %>
-                    </nav>
+                <% if (any('category_manager')) { %>
+                <div class="adm-group" data-group="category">
+                    <button type="button" class="adm-link adm-group-btn" title="Blog categories">
+                        <span class="adm-ico"><%- icon('folder') %></span><span class="adm-label">Blog categories</span>
+                        <span class="adm-chev"><%- icon('chev') %></span>
+                    </button>
+                    <div class="adm-sub">
+                        <div class="adm-sub-title">Blog categories</div>
+                        <% if (has('category_manager', 'View All Categories')) { %><a class="adm-sublink" href="/view-all-category" data-match="/view-all-category">All categories</a><% } %>
+                        <% if (has('category_manager', 'Add New Category')) { %><a class="adm-sublink" href="/add-Category" data-match="/add-Category">Add category</a><% } %>
+                    </div>
                 </div>
                 <% } %>
 
-
-          
-
+                <div class="adm-nav-heading">Quick links</div>
+                <a class="adm-link" href="https://fantasyappdevelopment.com/" target="_blank" rel="noopener" title="Open website">
+                    <span class="adm-ico"><%- icon('globe') %></span><span class="adm-label">Open website</span>
+                </a>
+                <a class="adm-link" href="https://fantasyappdevelopment.com/blogs" target="_blank" rel="noopener" title="Open blogs page">
+                    <span class="adm-ico"><%- icon('blog') %></span><span class="adm-label">Blogs on website</span>
+                </a>
+                <div class="adm-nav-empty" id="admNavEmpty" hidden>No menu item found</div>
             </div>
-
         </div>
-        <div class="sidenav-footer">
-            <div class="sidenav-footer-content w-100">
-                <div class="sidenav-footer-subtitle">Logged in as:</div>
-                <div class="sidenav-footer-title">
-                    <%= sessiondata?.name %>
-                </div>
+
+        <div class="sidenav-footer adm-nav-footer">
+            <img src="<%= sessiondata?.image %>" onerror="this.src='/avtar1.png'" alt="" class="adm-nav-avatar">
+            <div class="adm-nav-user">
+                <div class="adm-nav-user-name"><%= sessiondata?.name %></div>
+                <div class="adm-nav-user-role">Admin</div>
             </div>
+            <a class="adm-nav-logout" href="/logout" title="Logout" onclick="event.preventDefault();document.getElementById('logout').submit()"><%- icon('out') %></a>
         </div>
     </nav>
 </div>
 
 <script>
-    (function() {
-        const sidenavMenu = document.querySelector('.sidenav-menu');
-        const currentPath = window.location.pathname;
+(function () {
+    var menu = document.querySelector('.adm-sidenav .sidenav-menu');
+    var path = window.location.pathname;
+    var state = new URLSearchParams(window.location.search).get('state') || '';
 
+    // Highlight the current page and open its group.
+    var best = null;
+    document.querySelectorAll('.adm-sidenav [data-match]').forEach(function (a) {
+        if (a.getAttribute('data-match') !== path) return;
+        if (a.hasAttribute('data-state') && a.getAttribute('data-state') !== state) return;
+        best = a;
+    });
+    // Edit / preview pages belong to "All blogs".
+    if (!best && (path === '/editBlog' || path === '/blog-preview')) best = document.querySelector('.adm-sidenav [data-match="/view-blog-page"][data-state=""]');
+    if (best) {
+        best.classList.add('active');
+        var g = best.closest('.adm-group');
+        if (g) g.classList.add('open', 'has-active');
+        var title = document.getElementById('admTopTitle');
+        if (title) title.textContent = (g ? g.querySelector('.adm-label').textContent + ' / ' : '') + best.childNodes[0].textContent.trim();
+    }
 
-        // 2. Save Scroll Position on scroll
-        if (sidenavMenu) {
-            sidenavMenu.addEventListener('scroll', () => {
-                sessionStorage.setItem('sidenavScroll', sidenavMenu.scrollTop);
-            });
-
-            // Save on click as well
-            document.querySelectorAll('.nav-link').forEach(link => {
-                link.addEventListener('click', () => {
-                    sessionStorage.setItem('sidenavScroll', sidenavMenu.scrollTop);
-                });
-            });
-        }
-
-        // 3. Highlight and Expand Active Menu
-        document.querySelectorAll('.nav-link').forEach(link => {
-            const href = link.getAttribute('href');
-            if (href && href !== 'javascript:void(0);' && currentPath === href) {
-                link.classList.add('active');
-
-                // Expand all parent collapses
-                let parent = link.closest('.collapse');
-                while (parent) {
-                    parent.classList.add('show');
-                    const toggleLink = document.querySelector(`[data-target="#${parent.id}"]`);
-                    if (toggleLink) {
-                        toggleLink.classList.remove('collapsed');
-                        toggleLink.setAttribute('aria-expanded', 'true');
-                    }
-                    parent = parent.parentElement.closest('.collapse');
-                }
-            }
+    // Groups open and close on click; remember which are open.
+    var openSaved = [];
+    try { openSaved = JSON.parse(localStorage.getItem('admNavOpen') || '[]'); } catch (e) {}
+    document.querySelectorAll('.adm-sidenav .adm-group').forEach(function (g) {
+        if (openSaved.indexOf(g.getAttribute('data-group')) !== -1) g.classList.add('open');
+        g.querySelector('.adm-group-btn').addEventListener('click', function () {
+            if (document.body.classList.contains('sidenav-toggled') && window.innerWidth >= 992) return; // mini mode uses hover flyouts
+            g.classList.toggle('open');
+            var open = [];
+            document.querySelectorAll('.adm-sidenav .adm-group.open').forEach(function (x) { open.push(x.getAttribute('data-group')); });
+            try { localStorage.setItem('admNavOpen', JSON.stringify(open)); } catch (e) {}
         });
+    });
 
-        // 3. Restore Scroll Position AFTER expansion
-        const savedScrollPos = sessionStorage.getItem('sidenavScroll');
-        if (savedScrollPos && sidenavMenu) {
-            requestAnimationFrame(() => {
-                sidenavMenu.scrollTop = savedScrollPos;
-            });
-        }
-    })();
+    // Menu search.
+    var search = document.getElementById('admNavSearch');
+    if (search) search.addEventListener('input', function () {
+        var q = this.value.trim().toLowerCase(), shown = 0;
+        document.querySelectorAll('.adm-sidenav .adm-nav > .adm-link, .adm-sidenav .adm-group').forEach(function (el) {
+            var hit = !q || el.textContent.toLowerCase().indexOf(q) !== -1;
+            el.style.display = hit ? '' : 'none';
+            if (hit) shown++;
+            if (q && hit && el.classList.contains('adm-group')) el.classList.add('open');
+        });
+        document.querySelectorAll('.adm-sidenav .adm-nav-heading').forEach(function (h) { h.style.display = q ? 'none' : ''; });
+        document.getElementById('admNavEmpty').hidden = shown > 0;
+    });
+
+    // Remember the side menu scroll position between pages.
+    if (menu) {
+        var saved = sessionStorage.getItem('sidenavScroll');
+        if (saved) requestAnimationFrame(function () { menu.scrollTop = saved; });
+        menu.addEventListener('scroll', function () { sessionStorage.setItem('sidenavScroll', menu.scrollTop); });
+    }
+
+    // Live counts (unassigned leads, scheduled blogs ...).
+    fetch('/admin-nav-counts', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (c) {
+        if (!c || !c.status) return;
+        document.querySelectorAll('.adm-sidenav [data-count]').forEach(function (el) {
+            var v = c[el.getAttribute('data-count')];
+            if (v) { el.textContent = v; el.classList.add('show'); }
+        });
+    }).catch(function () {});
+})();
 </script>

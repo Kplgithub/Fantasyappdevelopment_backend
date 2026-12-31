@@ -5,14 +5,18 @@
   .ba-label { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #69707a; }
   .ba-sub { font-size: 12px; color: #8b929b; }
   .ba-chart { display: flex; align-items: flex-end; gap: 3px; height: 160px; padding-top: 10px; }
-  .ba-bar { flex: 1; background: #4a6cf7; border-radius: 3px 3px 0 0; min-height: 2px; position: relative; }
-  .ba-bar:hover { background: #2848d8; }
+  .ba-bar { flex: 1; background: linear-gradient(180deg,#3d95ff,#1078f8); border-radius: 4px 4px 1px 1px; min-height: 2px; position: relative; }
+  .ba-bar:hover { background: #0a63d1; }
+  .ba-bar.zero { background: #e8ecf4; }
   .ba-axis { display: flex; justify-content: space-between; font-size: 11px; color: #8b929b; margin-top: 4px; }
   .ba-table td, .ba-table th { vertical-align: middle; font-size: 13px; }
   .ba-table th { cursor: pointer; white-space: nowrap; }
-  .ba-title { max-width: 380px; white-space: normal; text-align: left; }
+  .ba-title { min-width: 300px; max-width: 420px; white-space: normal; text-align: left; }
+  .ba-table th { white-space: normal !important; min-width: 70px; }
+  #baTotals .adm-stat-value { font-size: 1.35rem; }
+  .ba-table td:last-child { white-space: nowrap; }
   .ba-meter { height: 6px; background: #e9ecef; border-radius: 3px; overflow: hidden; min-width: 60px; }
-  .ba-meter > div { height: 100%; background: #00ac69; }
+  .ba-meter > div { height: 100%; background: #12a150; }
   .ba-list td { font-size: 13px; padding: .35rem .5rem; }
   .ba-help { font-size: 12px; color: #69707a; }
 </style>
@@ -35,25 +39,41 @@
             </div>
           </div>
           <div class="col-auto mb-md-0 mb-3 d-flex align-items-center">
-            <a href="/blog-analytics" id="baBack" class="btn btn-sm btn-light mr-2 d-none"><i class="fa fa-arrow-left"></i>&nbsp; All blogs</a>
-            <select id="baDays" class="form-control form-control-sm" style="width:auto">
-              <option value="1">Last 24 hours</option>
-              <option value="7">Last 7 days</option>
-              <option value="30" selected>Last 30 days</option>
-              <option value="90">Last 90 days</option>
-              <option value="365">Last 12 months</option>
-              <option value="0">All time</option>
-            </select>
+            <a href="/blog-analytics" id="baBack" class="btn btn-sm btn-light d-none">&larr;&nbsp; All blogs</a>
           </div>
         </div>
       </div>
     </div>
-
     <div class="container-fluid mt-n10">
+      <div class="card mb-4">
+        <div class="card-body py-3">
+          <div class="d-flex flex-wrap align-items-center justify-content-between" style="gap:.75rem">
+            <div class="adm-chips" id="baPresets">
+              <span class="adm-chip" data-r="today">Today</span>
+              <span class="adm-chip" data-r="yesterday">Yesterday</span>
+              <span class="adm-chip" data-r="7d">Last 7 days</span>
+              <span class="adm-chip" data-r="30d">Last 30 days</span>
+              <span class="adm-chip" data-r="this_month">This month</span>
+              <span class="adm-chip" data-r="last_month">Last month</span>
+              <span class="adm-chip" data-r="90d">90 days</span>
+              <span class="adm-chip" data-r="12m">12 months</span>
+              <span class="adm-chip" data-r="all">All time</span>
+              <span class="adm-chip" data-r="custom" id="baCustomChip">Custom&hellip;</span>
+            </div>
+            <div class="adm-muted small" id="baRangeText"></div>
+          </div>
+          <form class="adm-filterbar mt-3 d-none" id="baCustom">
+            <div class="adm-field"><label for="baFrom">From (IST)</label><input type="datetime-local" class="form-control" id="baFrom" required></div>
+            <div class="adm-field"><label for="baTo">To (IST)</label><input type="datetime-local" class="form-control" id="baTo" required></div>
+            <div class="adm-field"><label>&nbsp;</label><button class="btn btn-primary" type="submit">Apply</button></div>
+            <div class="adm-muted small pb-2">Pick a date and time. Times are India time (IST).</div>
+          </form>
+        </div>
+      </div>
       <div class="row" id="baTotals"></div>
 
       <div class="card ba-card mb-4">
-        <div class="card-header bg-white">Daily views <span class="ba-help">(IST dates, hover a bar for details)</span></div>
+        <div class="card-header bg-white"><span id="baChartTitle">Daily views</span> <span class="ba-help">(IST, hover a bar for details)</span></div>
         <div class="card-body">
           <div class="ba-chart" id="baChart"></div>
           <div class="ba-axis"><span id="baAxisStart"></span><span id="baAxisEnd"></span></div>
@@ -124,11 +144,14 @@
   (function () {
     var params = new URLSearchParams(location.search);
     var slug = params.get('slug') || '';
-    var days = params.get('days') || '30';
+    var range = params.get('range') || ({ 1: '24h', 7: '7d', 30: '30d', 90: '90d', 365: '12m', 0: 'all' })[params.get('days')] || '30d';
+    var qs = { range: range, slug: slug, from: params.get('from') || '', to: params.get('to') || '' };
+    function linkQs() { var p = new URLSearchParams(); p.set('range', range); if (range === 'custom') { p.set('from', qs.from); p.set('to', qs.to); } return p.toString(); }
+    $('#baPresets .adm-chip[data-r="' + range + '"]').addClass('active');
+    if (range === 'custom') { $('#baCustom').removeClass('d-none'); $('#baFrom').val(qs.from.length === 10 ? qs.from + 'T00:00' : qs.from); $('#baTo').val(qs.to.length === 10 ? qs.to + 'T23:59' : qs.to); }
     var rows = [];
     var sortKey = 'views', sortDir = -1;
 
-    $('#baDays').val(days);
     if (slug) { $('#baBack').removeClass('d-none'); $('#baBlogsCard').hide(); }
 
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -149,33 +172,48 @@
     }
     function meter(p) { return '<div class="d-flex align-items-center"><div class="ba-meter flex-grow-1 mr-2"><div style="width:' + p + '%"></div></div>' + p + '%</div>'; }
 
-    function card(label, value, sub, icon) {
-      return '<div class="col-xl-2 col-md-4 col-6 mb-4"><div class="card ba-card h-100"><div class="card-body">' +
-        '<div class="ba-label"><i class="fad ' + icon + ' mr-1"></i>' + label + '</div>' +
-        '<div class="ba-stat mt-1">' + value + '</div><div class="ba-sub">' + sub + '</div></div></div></div>';
+    var prevTotals = null;
+    function delta(cur, prev) {
+      if (prev == null) return '';
+      if (!prev) return cur ? '<span class="adm-delta up" title="vs previous period">new</span>' : '';
+      var p = Math.round((cur - prev) / prev * 100);
+      if (!p) return '<span class="adm-delta" title="vs previous period">0%</span>';
+      return '<span class="adm-delta ' + (p > 0 ? 'up' : 'down') + '" title="vs previous period (' + num(prev) + ')">' + (p > 0 ? '+' : '') + p + '%</span>';
     }
+    function card(label, value, sub, icon, key) {
+      var d = prevTotals && key ? delta(currentTotals[key], prevTotals[key]) : '';
+      return '<div class="col-xl-2 col-md-4 col-6 mb-4"><div class="adm-stat"><div>' +
+        '<div class="adm-stat-label">' + label + '</div>' +
+        '<div class="adm-stat-value">' + value + d + '</div><div class="adm-stat-sub">' + sub + '</div></div></div></div>';
+    }
+    var currentTotals = {};
 
     function renderTotals(t) {
       $('#baTotals').html(
-        card('Views', num(t.views), 'times blogs were opened', 'fa-eye') +
-        card('Unique readers', num(t.readers), 'different people', 'fa-users') +
-        card('Avg read time', dur(t.avgSeconds), 'per view', 'fa-clock') +
+        card('Views', num(t.views), 'times blogs were opened', 'fa-eye', 'views') +
+        card('Unique readers', num(t.readers), 'different people', 'fa-users', 'readers') +
+        card('Avg read time', dur(t.avgSeconds), 'per view', 'fa-clock', 'avgSeconds') +
         card('Real readers', t.engagedRate + '%', num(t.engaged) + ' read 30s+ (avg ' + dur(t.avgEngagedSeconds) + ')', 'fa-book-reader') +
         card('Avg scroll', t.avgScroll + '%', 'of the article', 'fa-arrows-alt-v') +
         card('Read to end', t.finishedRate + '%', num(t.finished) + ' views, ' + num(t.totalMinutes) + ' min total', 'fa-flag-checkered')
       );
     }
 
-    function renderChart(daily) {
+    function renderChart(daily, bucket) {
       var max = Math.max.apply(null, daily.map(function (d) { return d.views; }).concat([1]));
-      $('#baChart').html(daily.length ? daily.map(function (d) {
-        return '<div class="ba-bar" style="height:' + Math.round(d.views / max * 100) + '%" title="' + d.day + ': ' +
+      var fmt = function (d) {
+        if (bucket === 'hour') return new Date(d.day + 'T00:00:00+05:30').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }) + ', ' + d.label;
+        return new Date(d.day + 'T00:00:00+05:30').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
+      };
+      $('#baChartTitle').text(bucket === 'hour' ? 'Views per hour' : 'Views per day');
+      var total = daily.reduce(function (a, d) { return a + d.views; }, 0);
+      $('#baChart').html(total ? daily.map(function (d) {
+        return '<div class="ba-bar' + (d.views ? '' : ' zero') + '" style="height:' + Math.max(2, Math.round(d.views / max * 100)) + '%" title="' + esc(fmt(d)) + ': ' +
           d.views + ' views, ' + d.readers + ' readers, avg ' + dur(d.avgSeconds) + '"></div>';
-      }).join('') : '<div class="text-muted w-100 text-center align-self-center">No reads yet in this period</div>');
-      $('#baAxisStart').text(daily.length ? daily[0].day : '');
-      $('#baAxisEnd').text(daily.length ? daily[daily.length - 1].day : '');
+      }).join('') : '<div class="text-muted w-100 text-center align-self-center">No reads in this period</div>');
+      $('#baAxisStart').text(daily.length ? fmt(daily[0]) : '');
+      $('#baAxisEnd').text(daily.length > 1 ? fmt(daily[daily.length - 1]) : '');
     }
-
     function renderList(id, list, total) {
       $(id).html(list.length ? '<tr><th>Name</th><th class="text-right">Views</th><th class="text-right">Readers</th><th class="text-right">Avg time</th></tr>' + list.map(function (r) {
         var pct = total ? Math.round(r.views / total * 100) : 0;
@@ -194,18 +232,21 @@
         return sortDir * ((x || 0) - (y || 0));
       });
       $('#baRows').html(list.length ? list.map(function (r) {
-        return '<tr><td class="ba-title"><a href="/blog-analytics?slug=' + encodeURIComponent(r.slug) + '&days=' + days + '">' + esc(r.title) + '</a>' +
-          ' <a href="https://fantasyappdevelopment.com/blogs/' + encodeURIComponent(r.slug) + '" target="_blank" rel="noopener" title="Open blog"><i class="fa fa-external-link-alt fa-xs"></i></a>' +
-          (r.date ? '<div class="ba-sub">Published ' + esc(r.date) + '</div>' : '') + '</td>' +
+        return '<tr><td class="ba-title"><a href="/blog-analytics?slug=' + encodeURIComponent(r.slug) + '&' + linkQs() + '">' + esc(r.title) + '</a>' +
+          ' <a href="https://fantasyappdevelopment.com/blogs/' + encodeURIComponent(r.slug) + '" target="_blank" rel="noopener" title="Open blog">&#8599;</a>' +
+          (r.date ? '<div class="ba-sub">Published ' + esc(new Date(r.date + 'T00:00:00+05:30').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })) + '</div>' : '') + '</td>' +
           '<td><b>' + num(r.views) + '</b></td><td>' + num(r.readers) + '</td><td>' + dur(r.avgSeconds) + '</td><td>' + dur(r.avgEngagedSeconds) + '</td>' +
           '<td>' + meter(r.engagedRate) + '</td><td>' + meter(r.avgScroll) + '</td><td>' + meter(r.finishedRate) + '</td>' +
-          '<td>' + num(r.totalMinutes) + '</td><td>' + ago(r.lastView) + '</td></tr>';
+          '<td>' + num(r.totalMinutes) + '</td><td title="' + (r.lastView ? esc(new Date(r.lastView).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })) + ' IST' : '') + '">' + ago(r.lastView) + '</td></tr>';
       }).join('') : '<tr><td colspan="10" class="text-muted">No blogs found</td></tr>');
     }
 
     function load() {
-      $.getJSON('/blog-analytics-data', { days: days, slug: slug }).done(function (res) {
+      $.getJSON('/blog-analytics-data', qs).done(function (res) {
         var d = res.data;
+        currentTotals = d.totals; prevTotals = d.previous;
+        $('#baRangeText').text(d.rangeLabel + ': ' + d.startText + ' to ' + d.endText + ' IST');
+        $('#baBack').attr('href', '/blog-analytics?' + linkQs());
         if (slug) {
           $('#baSubtitle').html(esc(d.blogTitle) + ' &middot; <a class="text-white" href="https://fantasyappdevelopment.com/blogs/' + encodeURIComponent(slug) + '" target="_blank" rel="noopener"><u>open blog</u></a>');
         }
@@ -213,7 +254,7 @@
           $('#baNote').append(' Tracking started on ' + new Date(d.trackingSince).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) + '; older visits are not included.');
         }
         renderTotals(d.totals);
-        renderChart(d.daily);
+        renderChart(d.daily, d.bucket);
         renderList('#baCountries', d.countries, d.totals.views);
         renderList('#baReferrers', d.referrers, d.totals.views);
         renderList('#baDevices', d.devices, d.totals.views);
@@ -224,8 +265,17 @@
       });
     }
 
-    $('#baDays').on('change', function () {
-      params.set('days', this.value);
+    $('#baPresets').on('click', '.adm-chip', function () {
+      var r = $(this).data('r');
+      if (r === 'custom') { $('#baCustom').toggleClass('d-none'); return; }
+      params.set('range', r); params.delete('days'); params.delete('from'); params.delete('to');
+      location.search = params.toString();
+    });
+    $('#baCustom').on('submit', function (e) {
+      e.preventDefault();
+      var f = $('#baFrom').val(), t = $('#baTo').val();
+      if (!f || !t) return;
+      params.set('range', 'custom'); params.set('from', f); params.set('to', t); params.delete('days');
       location.search = params.toString();
     });
     $('#baSearch').on('keyup change', renderRows);

@@ -30,10 +30,14 @@ router.get("/editBlog", auth, blogController.edit_blog);
 router.post("/editBlog-data",auth,upload.single("image"),blogController.edit_blog_data,);
 router.get("/deleteBlog", auth, blogController.delete_blog_data);
 router.post("/blog-status-change", auth, blogController.blog_Status_Change);
+router.get("/blog-preview", auth, blogController.blog_preview);
+router.get("/admin-nav-counts", auth, dashboardController.navCounts);
 router.get("/blog-analytics", auth, blogController.blogAnalytics_page);
 router.get("/blog-analytics-data", auth, blogController.blogAnalytics_data);
 router.get("/login-admin", adminPanelController.loginAdminPage);
 router.post("/login-admin-data", adminPanelController.loginAdminData);
+router.post("/logout", adminPanelController.logout);
+router.get("/logout", adminPanelController.logout);
 
 // -----------CATEGORYS-------------------------
 
