@@ -1,0 +1,87 @@
+<%- include("../../partials/head") %>
+<%- include("../../partials/bodyStartWithNavBar/") %>
+<%- include("../../partials/sideNav") %>
+<%
+  const b = blog;
+  const badge = { live: 'adm-badge-live', scheduled: 'adm-badge-scheduled', draft: 'adm-badge-draft' }[state];
+  const label = { live: 'Live on website', scheduled: 'Scheduled', draft: 'Draft (hidden)' }[state];
+  const liveUrl = 'https://fantasyappdevelopment.com/blogs/' + encodeURIComponent(slug);
+  const dur = (s) => { s = Math.round(s || 0); if (s < 60) return s + 's'; return Math.floor(s / 60) + 'm ' + String(s % 60).padStart(2, '0') + 's'; };
+%>
+<div id="layoutSidenav_content">
+  <main>
+    <%- include("../../partials/alertMsg") %>
+    <div class="page-header pb-10 page-header-dark bg-info">
+      <div class="container-fluid">
+        <div class="row align-items-center">
+          <div class="col">
+            <div class="page-header-content">
+              <a href="/view-blog-page" class="small" style="color:rgba(255,255,255,.7)">&larr; All blogs</a>
+              <h1 class="page-header-title mt-2" style="white-space:normal"><span><%= b.title %></span></h1>
+              <div class="page-header-subtitle"><span class="adm-badge <%= badge %>" style="vertical-align:middle"><%= label %></span> &nbsp;<%= publishText %> &middot; <%= b.author || '-' %></div>
+            </div>
+          </div>
+          <div class="col-auto mb-md-0 mb-3 d-flex" style="gap:.5rem">
+            <a href="/editBlog?Id=<%= b._id %>" class="btn btn-sm btn-light">Edit blog</a>
+            <% if (state === 'live') { %><a href="<%= liveUrl %>" target="_blank" rel="noopener" class="btn btn-sm" style="background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2)">Open on website</a><% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container-fluid mt-n10">
+      <div class="row">
+        <div class="col-xl-8 mb-4">
+          <div class="card">
+            <div class="card-body p-md-5">
+              <% if (b.image) { %><img class="adm-cover mb-4" src="/<%= b.image %>" alt=""><% } %>
+              <% if (b.description) { %><p class="lead adm-muted" style="max-width:820px;margin:0 auto 1.5rem"><%= b.description %></p><% } %>
+              <article class="adm-article"><%- b.additionalData || '<p class="adm-muted">This blog has no content yet.</p>' %></article>
+              <% if (b.faqs && b.faqs.length) { %>
+                <div class="adm-article mt-5">
+                  <h2>FAQs (<%= b.faqs.length %>)</h2>
+                  <% b.faqs.forEach(function (f) { %>
+                    <div class="adm-faq"><b><%= f.question %></b><div><%- f.answer %></div></div>
+                  <% }) %>
+                </div>
+              <% } %>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-4 mb-4">
+          <div class="adm-sticky">
+            <div class="row">
+              <div class="col-6 mb-3"><div class="adm-stat"><div><div class="adm-stat-label">Views</div><div class="adm-stat-value"><%= views.toLocaleString('en-IN') %></div><div class="adm-stat-sub"><%= readers %> readers</div></div></div></div>
+              <div class="col-6 mb-3"><div class="adm-stat"><div><div class="adm-stat-label">Avg read</div><div class="adm-stat-value"><%= dur(avgSeconds) %></div><div class="adm-stat-sub"><a href="/blog-analytics?slug=<%= encodeURIComponent(slug) %>&range=all">Full stats</a></div></div></div></div>
+            </div>
+            <div class="card mb-3">
+              <div class="card-header">Details</div>
+              <div class="card-body">
+                <dl class="adm-kv mb-0">
+                  <dt>Status</dt><dd><span class="adm-badge <%= badge %>"><%= label %></span></dd>
+                  <dt>Publish time</dt><dd><%= publishText %></dd>
+                  <dt>Added</dt><dd><%= createdText %></dd>
+                  <dt>Last edited</dt><dd><%= updatedText %></dd>
+                  <dt>Author</dt><dd><%= b.author || '-' %></dd>
+                  <dt>Category</dt><dd><%= b.category || '-' %></dd>
+                  <dt>Length</dt><dd><%= words.toLocaleString('en-IN') %> words &middot; ~<%= readMinutes %> min read</dd>
+                  <dt>URL</dt><dd><a href="<%= liveUrl %>" target="_blank" rel="noopener">/blogs/<%= slug %></a></dd>
+                </dl>
+              </div>
+            </div>
+            <div class="card mb-3">
+              <div class="card-header">SEO</div>
+              <div class="card-body">
+                <dl class="adm-kv mb-0">
+                  <dt>Title tag</dt><dd><%= b.titleTag || '-' %> <span class="adm-muted small">(<%= (b.titleTag || '').length %> chars)</span></dd>
+                  <dt>Meta description</dt><dd><%= b.meta || b.description || '-' %> <span class="adm-muted small">(<%= (b.meta || b.description || '').length %> chars)</span></dd>
+                  <dt>FAQs</dt><dd><%= (b.faqs || []).length %></dd>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <%- include("../../partials/footer") %>

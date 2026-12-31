@@ -2,6 +2,7 @@
 
 const blogs = require("../../models/blogModel");
 const Redis = require('../../utils/redis');
+const { isLive, publishAt } = require("../../utils/blogTime");
 
 exports.blogs = async (req, res, next) => {
     try {
@@ -9,23 +10,28 @@ exports.blogs = async (req, res, next) => {
         let keyname = `blogs`
         let data = await Redis.getkeydata(keyname);
 
-        // let getseries;
-        // Get system's local timezone (where server is running)
-        let systemTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        let todayLocal = new Date().toLocaleString("en-GB", { timeZone: systemTimeZone });
-        let [day, month, year] = todayLocal.split(",")[0].split("/");
-        let todayStr = `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
-
         if (!data) {
-            data = await blogs.find({
-                status: "checked",
-                date: { $lte: todayStr }
-            },)
-                .sort({ createdAt: -1 })
-            console.log("dddddddddd", data);
+            // Live = published ("checked") and its publish date/time (IST) has passed.
+            // Sorted newest publish time first, so a back-dated post sits in its right place.
+            const now = Date.now();
+            const all = await blogs.find({ status: "checked" }).lean();
+            data = all
+                .filter((b) => isLive(b, now))
+                .sort((a, b) => {
+                    const pa = publishAt(a), pb = publishAt(b);
+                    const d = (pb ? pb.getTime() : 0) - (pa ? pa.getTime() : 0);
+                    return d || new Date(b.createdAt) - new Date(a.createdAt);
+                });
+
+            // Cache for up to 4 hours, but expire right when the next scheduled post goes live.
+            let ttl = 60 * 60 * 4;
+            all.forEach((b) => {
+                const at = publishAt(b);
+                if (at && at.getTime() > now) ttl = Math.min(ttl, Math.ceil((at.getTime() - now) / 1000) + 5);
+            });
 
             if (data.length > 0) {
-                let redisdata = await Redis.setkeydata(keyname, data, 60 * 60 * 4);
+                await Redis.setkeydata(keyname, data, Math.max(ttl, 30));
             }
         }
 

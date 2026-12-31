@@ -1,361 +1,219 @@
 <%- include("../../partials/head") %>
-<style>
-.switch {
-  position: relative;
-  display: inline-block;
-  width: 60px;
-  height: 34px;
-}
-
-.switch input { 
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-
-.slider {
-  position: absolute;
-  cursor: pointer;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: #ccc;
-  -webkit-transition: .4s;
-  transition: .4s;
-}
-
-.slider:before {
-  position: absolute;
-  content: "";
-  height: 26px;
-  width: 26px;
-  left: 4px;
-  bottom: 4px;
-  background-color: white;
-  -webkit-transition: .4s;
-  transition: .4s;
-}
-
-input:checked + .slider {
-  background-color: #2196F3;
-}
-
-input:focus + .slider {
-  box-shadow: 0 0 1px #2196F3;
-}
-
-input:checked + .slider:before {
-  -webkit-transform: translateX(26px);
-  -ms-transform: translateX(26px);
-  transform: translateX(26px);
-}
-
-/* Rounded sliders */
-.slider.round {
-  border-radius: 34px;
-}
-
-.slider.round:before {
-  border-radius: 50%;
-}
-</style>
-  <%- include("../../partials/bodyStartWithNavBar/") %>
-    <%- include("../../partials/sideNav") %>
-      <div id="layoutSidenav_content">
-        <main>
-
-          <div class="page-header pb-10 page-header-dark bg-info">
-            <div class="container-fluid">
-              <div class="row align-items-center">
-                <div class="col">
-                  <div class="page-header-content">
-                    <h1 class="page-header-title fs-md-35 fs-20">
-
-                      <div class="page-header-icon"><i class="fad fa-at text-white"></i></div>
-                      <span class=" text-capitalize">
-                        Blog Manager
-                      </span>
-                    </h1>
-                    <div class="page-header-subtitle fs-md-19 fs-14 text-capitalize">
-                      View All blogs
-                    </div>
-                  </div>
-                </div>
-                <div class="col-auto mb-md-0 mb-3">
-                  <a href="/blog" class="btn btn-sm btn-light font-weight-bold text-uppercase text-primary float-right"
-                    data-toggle="tooltip" title="Add New Blogs"><i class="fa fa-plus"></i>&nbsp; Add</a>
-                </div>
-              </div>
+<%- include("../../partials/bodyStartWithNavBar/") %>
+<%- include("../../partials/sideNav") %>
+<div id="layoutSidenav_content">
+  <main>
+    <%- include("../../partials/alertMsg") %>
+    <div class="page-header pb-10 page-header-dark bg-info">
+      <div class="container-fluid">
+        <div class="row align-items-center">
+          <div class="col">
+            <div class="page-header-content">
+              <h1 class="page-header-title"><span>Blogs</span></h1>
+              <div class="page-header-subtitle" id="vbSubtitle">Every blog, with its publish date and time (IST), status and views</div>
             </div>
           </div>
-          <div class="container-fluid mt-n10">
-
-            <div class="card mb-4">
-            <div class="card-header">
-              <div class="row align-items-center w-100">
-                <div class="col">
-                  View All Blogs
-                </div>
-                <div class="col-auto">
-                  <div class="input-group input-group-sm">
-                    <div class="input-group-prepend">
-                      <span class="input-group-text bg-white"><i class="fa fa-search"></i></span>
-                    </div>
-                    <input type="text" class="form-control" id="searchInput" placeholder="Search blogs..." aria-label="Search blogs">
-                  </div>
-                </div>
-              </div>
-            </div>
-              <div class="card-body">
-                <div class="datatable table-responsive">
-                  <table class="table table-bordered table-striped table-hover text-center text-nowrap"
-                    id="viewSideBanner" width="100%" cellspacing="0">
-                    <thead>
-                      <tr>
-                        <th>Sno.</th>
-                        <th>Status</th>
-                        <th>title</th>
-                        <th>Description</th>
-                        <th>Image</th>
-                        <th>Category</th>
-                        <th>Author</th>
-                        <th>Date</th>
-                        <th>Actions</th>
-                      </tr>
-                    </thead>
-                    <tfoot>
-                      <tr>
-                        <th>Sno.</th>
-                        <th>Status</th>
-                        <th>title</th>
-                        <th>Description</th>
-                        <th>Image</th>
-                        <th>Category</th>
-                        <th>Author</th>
-                        <th>Date</th>
-                        <th>Actions</th>
-                      </tr>
-                    </tfoot>
-                    <tbody>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-
-
-            <script type="text/javascript">
-              $(document).ready(function () {
-              $.fn.dataTable.ext.errMode = 'none';
-
-              var table = $('#viewSideBanner').DataTable({
-                processing: true,
-                serverSide: true,
-                searching: true,
-                dom: 'lrtip',
-                language: {
-                zeroRecords: "No records to display",
-                },
-                ajax: {
-                url: `/view-blog-page-data`,
-                type: 'post',
-                dataSrc: 'data',
-                error: function (error) {
-                  console.log(error);
-                }
-                },
-                "lengthMenu": [
-                [10, 25, 50, 100, 1000, 10000],
-                [10, 25, 50, 100, 1000, 10000]
-                ],
-                columns: [
-                { data: "newcount" },
-                {
-                  data: "status",
-                  render: function (data, type, row) { 
-                    const checked = (data === true || data === "checked") ? "checked" : "";
-                    return `
-                      <label class="switch">
-                        <input type="checkbox" class="status-toggle" data-title="${row.title}" ${checked}>
-                        <span class="slider round"></span>
-                      </label>
-                    `;
-                  },
-                  orderable: false
-                }, 
-                { data: "title" },
-                { data: "description" },
-                { data: "image" },
-                { data: "category" },
-                { data: "author" },
-                { data: "date" },
-                { data: "Action", orderable: false }
-                ]
-              });
-
-              // Hook up custom search input to DataTable global search
-              $('#searchInput').on('keyup change', function () {
-                table.search($(this).val()).draw();
-              });
-
-              // Delegate event for dynamically generated checkboxes
-              $('#viewSideBanner tbody').on('change', '.status-toggle', function () {
-                var title = $(this).data('title');
-                var newStatus = $(this).is(':checked'); 
-                // Call your API here
-                $.ajax({
-                url: '/blog-status-change', // Change to your API endpoint
-                method: 'POST', // or 'POST' based on your API
-                contentType: 'application/json',
-                data: JSON.stringify({ title: title, status: newStatus }),
-                success: function (response) { 
-                  alert('Status updated successfully');
-                  table.ajax.reload(null, false); // Reload the table data without resetting pagination
-                },
-                error: function (xhr) {
-                  alert('Failed to update status');
-                }
-                });
-              });
-              });
-            </script>
-
+          <div class="col-auto mb-md-0 mb-3">
+            <a href="/blog" class="btn btn-sm btn-light"><b>+</b>&nbsp; New blog</a>
           </div>
-        </main>
-        <%- include("../../partials/footer") %>
+        </div>
+      </div>
+    </div>
 
+    <div class="container-fluid mt-n10">
+      <div class="row" id="vbStats">
+        <div class="col-xl col-md-4 col-6 mb-4"><a class="adm-stat" href="?"><span class="adm-stat-ico"><svg viewBox="0 0 24 24"><path d="M4 4h12l4 4v12H4z"/></svg></span><div><div class="adm-stat-label">All blogs</div><div class="adm-stat-value" data-s="total">-</div></div></a></div>
+        <div class="col-xl col-md-4 col-6 mb-4"><a class="adm-stat" href="?state=live"><span class="adm-stat-ico green"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></span><div><div class="adm-stat-label">Live</div><div class="adm-stat-value" data-s="live">-</div></div></a></div>
+        <div class="col-xl col-md-4 col-6 mb-4"><a class="adm-stat" href="?state=scheduled"><span class="adm-stat-ico amber"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><div class="adm-stat-label">Scheduled</div><div class="adm-stat-value" data-s="scheduled">-</div></div></a></div>
+        <div class="col-xl col-md-6 col-6 mb-4"><a class="adm-stat" href="?state=draft"><span class="adm-stat-ico red"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span><div><div class="adm-stat-label">Drafts</div><div class="adm-stat-value" data-s="draft">-</div></div></a></div>
+        <div class="col-xl col-md-6 col-12 mb-4"><a class="adm-stat" href="?preset=this_month"><span class="adm-stat-ico violet"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><div><div class="adm-stat-label">Published this month</div><div class="adm-stat-value" data-s="thisMonth">-</div></div></a></div>
+      </div>
 
-          <script>
+      <div class="card mb-4">
+        <div class="card-body pb-2">
+          <div class="adm-chips mb-3" id="vbPresets">
+            <span class="adm-chip active" data-preset="">Any date</span>
+            <span class="adm-chip" data-preset="today">Today</span>
+            <span class="adm-chip" data-preset="yesterday">Yesterday</span>
+            <span class="adm-chip" data-preset="7d">Last 7 days</span>
+            <span class="adm-chip" data-preset="30d">Last 30 days</span>
+            <span class="adm-chip" data-preset="this_month">This month</span>
+            <span class="adm-chip" data-preset="last_month">Last month</span>
+            <span class="adm-chip" data-preset="upcoming">Upcoming</span>
+          </div>
+          <div class="adm-filterbar">
+            <div class="adm-field adm-search"><label for="vbSearch">Search</label>
+              <div class="position-relative"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+              <input type="search" class="form-control" id="vbSearch" placeholder="Title, slug, author..."></div></div>
+            <div class="adm-field"><label for="vbFrom">Published from</label><input type="date" class="form-control" id="vbFrom"></div>
+            <div class="adm-field"><label for="vbTo">Published to</label><input type="date" class="form-control" id="vbTo"></div>
+            <div class="adm-field"><label for="vbState">Status</label>
+              <select class="form-control" id="vbState"><option value="">All</option><option value="live">Live</option><option value="scheduled">Scheduled</option><option value="draft">Draft</option></select></div>
+            <div class="adm-field"><label for="vbAuthor">Author</label><select class="form-control" id="vbAuthor"><option value="">All authors</option></select></div>
+            <div class="adm-field"><label for="vbSort">Sort by</label>
+              <select class="form-control" id="vbSort">
+                <option value="newest">Newest first</option><option value="oldest">Oldest first</option>
+                <option value="views">Most views (all time)</option><option value="recent">Most views (30 days)</option>
+                <option value="updated">Recently edited</option><option value="title">Title A-Z</option>
+              </select></div>
+            <div class="adm-field"><label>&nbsp;</label><button class="btn btn-light border" id="vbReset" type="button">Reset</button></div>
+          </div>
+          <div class="adm-muted small mt-2" id="vbResult"></div>
+        </div>
+      </div>
 
-            $(window).on('load', function () {
+      <div class="card mb-4">
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover text-nowrap mb-0" id="viewSideBanner" width="100%" cellspacing="0">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th class="text-left">Blog</th>
+                  <th>Published (IST)</th>
+                  <th>Author</th>
+                  <th>Views</th>
+                  <th title="Turn off to hide the blog from the website">On site</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
 
-              $('#preloader_admin').hide();
+<script type="text/javascript">
+$(function () {
+  $.fn.dataTable.ext.errMode = 'none';
+  var params = new URLSearchParams(location.search);
 
-            })
-          </script>
+  // IST calendar helpers (the admin may be opened from any time zone).
+  function istToday() { return new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10); }
+  function addDays(ymd, n) { var d = new Date(ymd + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function presetRange(p) {
+    var t = istToday();
+    switch (p) {
+      case 'today': return [t, t];
+      case 'yesterday': return [addDays(t, -1), addDays(t, -1)];
+      case '7d': return [addDays(t, -6), t];
+      case '30d': return [addDays(t, -29), t];
+      case 'this_month': return [t.slice(0, 8) + '01', t];
+      case 'last_month': { var f = t.slice(0, 8) + '01'; var l = addDays(f, -1); return [l.slice(0, 8) + '01', l]; }
+      case 'upcoming': return [t, ''];
+      default: return ['', ''];
+    }
+  }
 
+  var preset = params.get('preset') || '';
+  if (preset) { var r = presetRange(preset); $('#vbFrom').val(r[0]); $('#vbTo').val(r[1]); if (preset === 'upcoming') $('#vbState').val('scheduled'); }
+  if (params.get('from')) $('#vbFrom').val(params.get('from'));
+  if (params.get('to')) $('#vbTo').val(params.get('to'));
+  if (params.get('state')) $('#vbState').val(params.get('state'));
+  if (params.get('q')) $('#vbSearch').val(params.get('q'));
+  if (params.get('sort')) $('#vbSort').val(params.get('sort'));
+  var wantAuthor = params.get('author') || '';
+  markPreset(preset);
 
-          <script>
-            $('#b1').click(function () {
-              const swalWithBootstrapButtons = Swal.mixin({
-                customClass: {
-                  confirmButton: 'btn btn-sm btn-success',
-                  cancelButton: 'btn btn-sm btn-danger'
-                },
-                buttonsStyling: false
-              })
+  function markPreset(p) { $('#vbPresets .adm-chip').removeClass('active').filter('[data-preset="' + p + '"]').addClass('active'); }
 
-              swalWithBootstrapButtons.fire({
-                title: 'Are you sure?',
-                text: "You won't be able to revert this!",
-                icon: 'success',
-                showCancelButton: true,
-                confirmButtonText: 'Yes, delete it!',
-                cancelButtonText: 'No, cancel!',
-                reverseButtons: true
-              }).then((result) => {
-                if (result.isConfirmed) {
-                  swalWithBootstrapButtons.fire(
-                    'Deleted!',
-                    'Your file has been deleted.',
-                    'success'
-                  )
-                } else if (
-                  /* Read more about handling dismissals below */
-                  result.dismiss === Swal.DismissReason.cancel
-                ) {
-                  swalWithBootstrapButtons.fire(
-                    'Cancelled',
-                    'Your imaginary file is safe :)',
-                    'error'
-                  )
-                }
-              })
-            });
-          </script>
+  function syncUrl() {
+    var p = new URLSearchParams();
+    [['q', '#vbSearch'], ['from', '#vbFrom'], ['to', '#vbTo'], ['state', '#vbState'], ['author', '#vbAuthor'], ['sort', '#vbSort']].forEach(function (x) {
+      var v = $(x[1]).val(); if (v && !(x[0] === 'sort' && v === 'newest')) p.set(x[0], v);
+    });
+    history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p.toString() : ''));
+  }
 
+  var table = $('#viewSideBanner').DataTable({
+    processing: true,
+    serverSide: true,
+    searching: true,
+    ordering: false,
+    dom: 'rtilp',
+    pageLength: 25,
+    lengthMenu: [[25, 50, 100, -1], ['25 per page', '50 per page', '100 per page', 'All blogs']],
+    language: { zeroRecords: 'No blogs match these filters', info: 'Showing _START_ to _END_ of _TOTAL_ blogs', infoEmpty: 'No blogs', infoFiltered: '(of _MAX_)', lengthMenu: '_MENU_', processing: 'Loading...' },
+    ajax: {
+      url: '/view-blog-page-data',
+      type: 'post',
+      data: function (d) {
+        d.q = $('#vbSearch').val();
+        d.dateFrom = $('#vbFrom').val();
+        d.dateTo = $('#vbTo').val();
+        d.state = $('#vbState').val();
+        d.author = $('#vbAuthor').val() || wantAuthor;
+        d.sort = $('#vbSort').val();
+        delete d.columns;
+      },
+      dataSrc: function (json) {
+        if (json.summary) Object.keys(json.summary).forEach(function (k) { $('[data-s="' + k + '"]').text(json.summary[k]); });
+        var sel = $('#vbAuthor');
+        if (json.authors && sel.children().length === 1) {
+          json.authors.forEach(function (a) { sel.append($('<option>').val(a).text(a)); });
+          if (wantAuthor) { sel.val(wantAuthor); wantAuthor = ''; }
+        }
+        var filtered = json.recordsFiltered !== json.recordsTotal;
+        $('#vbResult').text(filtered ? json.recordsFiltered + ' of ' + json.recordsTotal + ' blogs match' : 'Showing all ' + json.recordsTotal + ' blogs');
+        return json.data;
+      },
+      error: function (xhr) { console.log(xhr); }
+    },
+    columns: [
+      { data: 'newcount', className: 'adm-muted' },
+      { data: 'titleHtml', className: 'text-left' },
+      { data: 'date' },
+      { data: 'author' },
+      { data: 'views' },
+      {
+        data: 'status',
+        render: function (data, type, row) {
+          var checked = (data === true || data === 'checked') ? 'checked' : '';
+          var t = $('<div>').text(row.title).html().replace(/"/g, '&quot;');
+          return '<label class="switch" title="' + (checked ? 'On the website (turn off to hide)' : 'Hidden (turn on to publish)') + '"><input type="checkbox" class="status-toggle" data-title="' + t + '" ' + checked + '><span class="slider round"></span></label>';
+        }
+      },
+      { data: 'Action' }
+    ]
+  });
 
+  var timer;
+  function reload() { syncUrl(); table.ajax.reload(); }
+  $('#vbSearch').on('input', function () { clearTimeout(timer); timer = setTimeout(reload, 300); });
+  $('#vbFrom, #vbTo').on('change', function () { markPreset('custom'); reload(); });
+  $('#vbState, #vbAuthor, #vbSort').on('change', reload);
+  $('#vbPresets').on('click', '.adm-chip', function () {
+    var p = $(this).data('preset'); var r = presetRange(p);
+    $('#vbFrom').val(r[0]); $('#vbTo').val(r[1]);
+    if (p === 'upcoming') $('#vbState').val('scheduled'); else if ($('#vbState').val() === 'scheduled' && preset === 'upcoming') $('#vbState').val('');
+    preset = p; markPreset(p); reload();
+  });
+  $('#vbReset').on('click', function () {
+    $('#vbSearch, #vbFrom, #vbTo').val(''); $('#vbState, #vbAuthor').val(''); $('#vbSort').val('newest');
+    preset = ''; markPreset(''); reload();
+  });
 
+  function toast(icon, text) {
+    if (window.Swal) Swal.fire({ toast: true, position: 'bottom-end', icon: icon, title: text, showConfirmButton: false, timer: 2500 });
+  }
+  $('#viewSideBanner tbody').on('change', '.status-toggle', function () {
+    var on = $(this).is(':checked');
+    $.ajax({
+      url: '/blog-status-change', method: 'POST', contentType: 'application/json',
+      data: JSON.stringify({ title: $(this).data('title'), status: on }),
+      success: function () { toast('success', on ? 'Blog is on the website' : 'Blog hidden from the website'); table.ajax.reload(null, false); },
+      error: function () { toast('error', 'Could not update status'); table.ajax.reload(null, false); }
+    });
+  });
+});
 
-          <script>
-
-            $('#special').on('click', function () {
-              mySelect.find('option:selected').prop('disabled', true);
-              mySelect.selectpicker('refresh');
-            });
-
-            $('#special2').on('click', function () {
-              mySelect.find('option:disabled').prop('disabled', false);
-              mySelect.selectpicker('refresh');
-            });
-
-            $('#basic2').selectpicker({
-              liveSearch: true,
-              maxOptions: 1
-            });
-          </script>
-
-
-
-          <script>
-            $(document).ready(function () {
-
-              if ($('#accordionSidenavPages a').hasClass('active')) {
-                $('#accordionSidenavPages a.active').parent().parent().prev('a').removeClass('collapsed');
-                $('#accordionSidenavPages a.active').parent().parent().addClass('show');
-                // console.log(id);
-              } else {
-                $('#takeonebar').addClass('slamdown');
-              }
-            });
-
-          </script>
-
-
-
-          <script>
-            function delete_sweet_alert(url, msg) {
-              // sweet alert
-              const swalWithBootstrapButtons = Swal.mixin({
-                customClass: {
-                  confirmButton: 'btn btn-sm btn-success ml-2',
-                  cancelButton: 'btn btn-sm btn-danger'
-                },
-                buttonsStyling: false
-              })
-
-              swalWithBootstrapButtons.fire({
-                title: msg,
-                text: "You won't be able to revert this!",
-                icon: 'success',
-                showCancelButton: true,
-                confirmButtonText: 'Yes',
-                cancelButtonText: 'No',
-                reverseButtons: true
-              }).then((result) => {
-                if (result.isConfirmed) {
-
-                  swalWithBootstrapButtons.fire(
-                    '',
-                    'Successfully Done',
-                    'success'
-                  );
-
-                  window.location.href = url;
-
-
-                } else if (
-                  /* Read more about handling dismissals below */
-                  result.dismiss === Swal.DismissReason.cancel
-                ) {
-                  swalWithBootstrapButtons.fire(
-                    'Cancelled',
-                    'Cancelled successfully :)',
-                    'error'
-                  );
-                  return false;
-                }
-              })
-            }
-          </script>
+function delete_sweet_alert(url, msg) {
+  Swal.fire({
+    title: msg, text: "This can't be undone.", icon: 'warning', showCancelButton: true,
+    confirmButtonText: 'Yes, delete', cancelButtonText: 'Cancel', confirmButtonColor: '#e5484d', reverseButtons: true
+  }).then(function (result) { if (result.isConfirmed) window.location.href = url; });
+}
+</script>
+  <%- include("../../partials/footer") %>

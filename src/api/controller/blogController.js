@@ -1,5 +1,6 @@
 
 const blogs = require("../../models/blogModel");
+const { isLive } = require('../../utils/blogTime');
 const Redis = require('../../utils/redis');
 const blogService = require('../service/blogService');
 const industriesModel = require('../../models/industriesModel');
@@ -44,6 +45,9 @@ exports.user_blogs = async (req, res, next) => {
                 await Redis.setkeydata(keyname, data, 60 * 60 * 4);
             }
         }
+
+        // Drafts and posts scheduled for later are not public yet.
+        if (data && !isLive(data)) data = null;
 
         if (!data) {
             return res.status(404).json({
